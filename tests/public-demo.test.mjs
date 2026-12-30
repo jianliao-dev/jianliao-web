@@ -19,6 +19,19 @@ test('正式版使用公开 API、WebSocket 和统计站点，登录表单不包
   }
 })
 
+test('只有显式本机预览使用同源 API，WebSocket 始终直连', () => {
+  const source = readFileSync('src/api/runtimeEndpoint.js', 'utf8').replaceAll('export ', '')
+  const endpoints = (flag, origin) => vm.runInNewContext(
+    source + '\n;({ api: getRuntimeApiPrimaryUrl(), ws: getRuntimeWsPrimaryUrl() })',
+    { process: { env: { VUE_APP_LOCAL_PREVIEW: flag } }, window: { location: new URL(origin) } }
+  )
+  const local = 'http://127.0.0.1:8080'
+  assert.equal(endpoints('1', local).api, local + '/api')
+  assert.equal(endpoints('1', local).ws, 'wss://wss.jianliao.dev/im')
+  assert.equal(endpoints(undefined, local).api, 'https://api.jianliao.dev')
+  assert.equal(endpoints('1', 'https://example.org').api, 'https://api.jianliao.dev')
+})
+
 function storage(values) {
   return { getItem: k => values[k] ?? null, removeItem: k => delete values[k] }
 }

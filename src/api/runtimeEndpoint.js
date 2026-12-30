@@ -1,6 +1,9 @@
 // Public builds pin both transports. Neither remote config nor old local caches
 // may redirect an authenticated request to a different server.
-const api = 'https://api.jianliao.dev'
+// Only the explicit Docker preview has a loopback reverse proxy.
+const api = process.env.VUE_APP_LOCAL_PREVIEW === '1' && window.location.hostname === '127.0.0.1'
+  ? window.location.origin + '/api'
+  : 'https://api.jianliao.dev'
 const ws = 'wss://wss.jianliao.dev/im'
 
 export const getRuntimeApiPrimaryUrl = () => api

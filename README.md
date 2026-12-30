@@ -80,11 +80,11 @@ npm run build:pages
 npx serve dist
 ```
 
-打开终端显示的本地地址即可查看界面。要从本地登录，服务端需允许该网页来源。也可以用 Docker 构建客户端。
+静态预览可以查看界面，正式接口不允许本地网页直接跨域登录。要在本机使用真实体验账号，请用 Docker 的 `preview` 构建并打开 [本机预览](http://127.0.0.1:8080/#/login)。请只绑定本机回环地址。该构建通过同源路径 `/api/` 转发至正式接口，WebSocket 仍直连正式服务。体验消息对其他体验者可见。
 
 ```sh
-docker build -t jianliao-web .
-docker run --rm -p 127.0.0.1:8080:80 jianliao-web
+docker build --target preview -t jianliao-web:preview .
+docker run --rm -p 127.0.0.1:8080:80 jianliao-web:preview
 ```
 
 ### 连接真实服务

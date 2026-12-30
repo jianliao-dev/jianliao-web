@@ -78,11 +78,11 @@ npm run build:pages
 npx serve dist
 ```
 
-Open the local URL printed in the terminal. To sign in, the server must allow requests from that origin. You can also run the client with Docker.
+The static preview can display the UI. The public API blocks direct cross-origin sign-in from localhost. To try a real demo account, build the Docker `preview` target and open the [local preview](http://127.0.0.1:8080/#/login). Bind only to loopback. This build forwards same-origin `/api/` requests to the public API and connects directly to the live WebSocket service. Other demo users can see your messages.
 
 ```sh
-docker build -t jianliao-web .
-docker run --rm -p 127.0.0.1:8080:80 jianliao-web
+docker build --target preview -t jianliao-web:preview .
+docker run --rm -p 127.0.0.1:8080:80 jianliao-web:preview
 ```
 
 ### Connecting to a server
