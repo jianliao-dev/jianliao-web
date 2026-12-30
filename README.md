@@ -7,11 +7,11 @@
 微信风格的开源即时通讯客户端。在浏览器或 Windows 上和朋友聊天，一起发照片、传文件、约出行。
 
 [![MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
-[![Windows x64](https://img.shields.io/badge/Windows-v1.3.0-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0)
+[![Windows x64](https://img.shields.io/badge/Windows-v1.3.1-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.1)
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)
+**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)
 
 </div>
 
@@ -43,17 +43,17 @@
 
 ## Windows 桌面版
 
-[下载简聊桌面版 1.3.0 · Windows x64 便携包](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip)　·　[发布说明与校验文件](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0)　·　[桌面源码与构建方法](desktop/windows/README.md)
+[下载简聊桌面版 1.3.1 · Windows x64 便携包](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)　·　[发布说明与校验文件](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.1)　·　[桌面源码与构建方法](desktop/windows/README.md)
 
 将 ZIP **完整解压**，打开 `Jianliao` 文件夹中的 `Jianliao.exe`。桌面版使用 WebView2 在独立窗口加载在线体验站，需要联网。适用于 Windows 10 / 11 x64，需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。其他系统可使用[网页版](https://jianliao-dev.github.io/jianliao-web/#/login)。
 
-此版本未做代码签名。下载后可用 PowerShell 执行 `Get-FileHash .\Jianliao-Desktop-1.3.0-win-x64.zip`，核对 SHA-256。
+此版本未做代码签名。下载后可用 PowerShell 执行 `Get-FileHash .\Jianliao-Desktop-1.3.1-win-x64.zip`，核对 SHA-256。
 
 ```text
-5FF41733DAB500D39B0BF0473274013BF9F33BB658989E249190626B81E554C5
+F2A19053A5A89B23E578B5A73C1BA7862E798C90607837D926395BB283B7B03F
 ```
 
-[备用下载](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip) 与 GitHub Release 使用相同的压缩包。
+[备用下载](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.1-win-x64.zip) 与 GitHub Release 使用相同的压缩包。
 
 ## 界面截图
 

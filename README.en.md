@@ -7,11 +7,11 @@
 Open-source chat for the web and Windows. Message a friend, plan a trip in a group, or share a photo and a route map.
 
 [![MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
-[![Windows x64](https://img.shields.io/badge/Windows-v1.3.0-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0)
+[![Windows x64](https://img.shields.io/badge/Windows-v1.3.1-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.1)
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip)**　·　[Local setup](#local-setup)　·　[简体中文](README.md)
+**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[Local setup](#local-setup)　·　[简体中文](README.md)
 
 </div>
 
@@ -43,14 +43,14 @@ The public demo uses Matomo for visit counts. Tracking is off by default on self
 
 ## Windows desktop
 
-[Download Windows x64 ZIP](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip) · [Release notes and checksum](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0) · [Build instructions](desktop/windows/README.md) · [Mirror](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip)
+[Download Windows x64 ZIP](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip) · [Release notes and checksum](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.1) · [Build instructions](desktop/windows/README.md) · [Mirror](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.1-win-x64.zip)
 
 Extract **the entire ZIP** and run `Jianliao\Jianliao.exe`. The app opens the live site in a WebView2 window and requires internet access, Windows 10 or 11 x64, .NET Framework 4.8 and the [Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). On other platforms, [use the browser version](https://jianliao-dev.github.io/jianliao-web/#/login).
 
-This build is unsigned. In PowerShell, run `Get-FileHash .\Jianliao-Desktop-1.3.0-win-x64.zip` and compare the SHA-256 digest with the value below.
+This build is unsigned. In PowerShell, run `Get-FileHash .\Jianliao-Desktop-1.3.1-win-x64.zip` and compare the SHA-256 digest with the value below.
 
 ```text
-5FF41733DAB500D39B0BF0473274013BF9F33BB658989E249190626B81E554C5
+F2A19053A5A89B23E578B5A73C1BA7862E798C90607837D926395BB283B7B03F
 ```
 
 ## Screenshots

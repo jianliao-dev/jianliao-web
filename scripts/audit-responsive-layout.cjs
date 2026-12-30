@@ -9,7 +9,7 @@ const server=createServer((req,res)=>{
  if(!p.startsWith(root)||p.includes('..'))return res.writeHead(404).end()
  const file='dist/'+(p.substring(root.length)||'index.html')
  if(!path.resolve(file).startsWith(path.resolve('dist')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
- const mime={js:'application/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',jpg:'image/jpeg',ttf:'font/ttf'}
+ const mime={js:'application/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',jpg:'image/jpeg',png:'image/png',ico:'image/x-icon',ttf:'font/ttf'}
  res.setHeader('Content-Type',mime[file.split('.').pop()]||'application/octet-stream')
  fs.createReadStream(file).pipe(res)
 })
@@ -33,6 +33,17 @@ async function check(){
  const form=page.locator('.login-view.white-backgroup .form')
  await form.locator('input[name=username]').waitFor()
  await form.locator('input[type=password]').waitFor()
+ const title=form.locator('.title')
+ assert.equal(await title.locator('img').count(),0)
+ const logoWidth=await title.evaluate(async el=>{
+   const bg=getComputedStyle(el,'::before').backgroundImage
+   const img=new Image()
+   img.src=bg.slice(5,-2)
+   await img.decode()
+   return img.naturalWidth
+ })
+ assert.equal(logoWidth,512)
+ assert.match(await page.locator('link[rel="icon"]').getAttribute('href'),/logo\.ico\?v=131$/)
  const choices=form.locator('.experience-choices button')
  assert.equal(await choices.count(),3)
  await choices.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))

@@ -7,7 +7,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyTitle("简聊桌面版")]
 [assembly: System.Reflection.AssemblyProduct("Jianliao Desktop")]
-[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.1.0")]
 
 namespace JianliaoDesktop
 {

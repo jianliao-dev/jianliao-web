@@ -640,7 +640,18 @@ export default {
 	overflow-y: auto;
 	.content { align-items: flex-start; height: max-content; padding: 18px 14px 60px; }
 	.content .form { margin: auto; max-width: 100%; padding: 18px; }
-	.content .form .title { margin: 0 0 12px; }
+	.content .form .title {
+		margin: 0 0 12px;
+		&::before {
+			content: "";
+			display: inline-block;
+			width: 36px;
+			height: 36px;
+			margin: -3px 10px 0 0;
+			vertical-align: middle;
+			background: url('../assets/image/auth-chat.svg') center / contain no-repeat;
+		}
+	}
 }
 .connection-status {
 	margin-bottom: 16px;

@@ -22,6 +22,6 @@ Copy-Item "$sdk/NOTICE.txt" "$target/WebView2-NOTICE.txt"
 Copy-Item "$root/LICENSE","$PSScriptRoot/README.md" $target
 & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /utf8output /warnaserror+ "/win32icon:$root\public\logo.ico" "/win32manifest:$PSScriptRoot\app.manifest" "/out:$target\Jianliao.exe" "/reference:$target\$core" "/reference:$target\$forms" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$PSScriptRoot\Jianliao.cs"
 if ($LASTEXITCODE) { throw 'Windows build failed' }
-$zip = Join-Path $OutputDirectory 'Jianliao-Desktop-1.3.0-win-x64.zip'
+$zip = Join-Path $OutputDirectory 'Jianliao-Desktop-1.3.1-win-x64.zip'
 Compress-Archive -Path $target -DestinationPath $zip -Force
 Get-FileHash -LiteralPath $zip -Algorithm SHA256 | Format-List Hash,Path
