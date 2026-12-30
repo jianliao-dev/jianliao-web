@@ -37,3 +37,13 @@ test('正式会话和其他身份保持不变', () => {
   assert.equal(session.accessToken, 'real')
   assert.equal(local.username, 'demo01')
 })
+
+test('一键体验只发送角色序号和设备信息，不读取或保存表单密码', () => {
+  const login = readFileSync('src/view/Login.vue', 'utf8')
+  assert.match(login, /experienceNames: \['林夏', '小周', '阿宁'\]/)
+  assert.ok(login.includes('demo ? { deviceInfo } :'))
+  assert.ok(login.includes('params: demo ? { demo } : undefined'))
+  assert.ok(login.includes('demo ? null : await this.persistLoginPreference()'))
+  assert.ok(login.includes("demo && data.companyCode !== 'demo'"))
+  assert.ok(login.includes('账号共享'))
+})

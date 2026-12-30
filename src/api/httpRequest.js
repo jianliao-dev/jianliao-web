@@ -675,7 +675,7 @@ http.interceptors.request.use(async (config) => {
   }
   applyClientIdentityHeaders(config.headers);
   applyClientRuntimeHeaders(config.headers);
-  const companyCode = getCurrentCompanyCode();
+  const companyCode = config.url === '/login' && config.params?.demo ? 'demo' : getCurrentCompanyCode();
   if (companyCode) {
     config.headers.companyCode = companyCode;
   }

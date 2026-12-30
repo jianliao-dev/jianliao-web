@@ -32,7 +32,8 @@ async function check(){
  const form=page.locator('.login-view.white-backgroup .form')
  await form.locator('input[name=username]').waitFor()
  await form.locator('input[type=password]').waitFor()
- assert.equal(await page.locator('.demo-accounts').count(),0)
+ const choices=form.locator('.experience-choices button')
+ assert.equal(await choices.count(),3)
  assert(api.includes('/system/config'))
  assert(!api.includes('/login'))
  const button=form.locator('.submit-btn')
@@ -40,6 +41,10 @@ async function check(){
  for(const width of [1440,1024,761,760,759,721,720,719,390]){
    await page.setViewportSize({width,height:width<800?640:850})
    const rect=await form.boundingBox()
+   for(const choice of await choices.all()){
+     const box=await choice.boundingBox()
+     assert(box && box.width>=60 && box.height>=44 && box.x>=0 && box.x+box.width<=width+1)
+   }
    assert(rect.x>=0&&rect.x+rect.width<=width+1)
    assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1))
  }

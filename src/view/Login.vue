@@ -20,6 +20,18 @@
 					暂时无法连接服务器，请检查网络后重试。
 					<button type="button" :disabled="retrying" @click="retryConnection">{{ retrying ? '连接中…' : '重新连接' }}</button>
 				</div>
+				<section class="experience" aria-labelledby="experience-title">
+					<h2 id="experience-title">一键体验</h2>
+					<div class="experience-choices">
+						<button v-for="(name, index) in experienceNames" :key="name"
+							type="button" :disabled="loading || configStore.configLoadFailed"
+							:aria-label="'以' + name + '的身份体验'" @keyup.enter.stop
+							@click="performPasswordLogin(false, false, index + 1)">
+							<span aria-hidden="true">{{ name.slice(-1) }}</span>{{ name }}
+						</button>
+					</div>
+					<p>账号共享，消息对其他体验者可见。请勿发送隐私信息。</p>
+				</section>
 				<el-form-item prop="terminal" v-show="false">
 					<el-input type="terminal" v-model="loginForm.terminal"></el-input>
 				</el-form-item>
@@ -125,6 +137,7 @@ export default {
 			callback();
 		};
 		return {
+			experienceNames: ['林夏', '小周', '阿宁'],
 			retrying: false,
 			loading: false,
 			rememberPassword: false,
@@ -202,26 +215,30 @@ export default {
 				}
 			});
 		},
-		async performPasswordLogin(automatic = false, locationRetry = false) {
+		async performPasswordLogin(automatic = false, locationRetry = false, demo = 0) {
+			if (demo && (this.loading || this.configStore.configLoadFailed)) return;
 			this.loading = true;
 			try {
-				if (this.configStore && this.configStore.saasMode) {
-					this.loginForm.companyCode = (localStorage.getItem('companyCode') || '').trim();
-				} else {
-					this.loginForm.companyCode = '';
-				}
-				const loginPayload = {
+				const deviceInfo = await this.buildLoginDeviceInfo(automatic, locationRetry);
+				const loginPayload = demo ? { deviceInfo } : {
 					...this.loginForm,
-					deviceInfo: await this.buildLoginDeviceInfo(automatic, locationRetry)
+					companyCode: this.configStore && this.configStore.saasMode
+						? (localStorage.getItem('companyCode') || '').trim() : '',
+					deviceInfo
 				};
 				const data = await this.$http({
 					url: '/login',
+					params: demo ? { demo } : undefined,
 					method: 'post',
 					errorMessageContext: 'login',
 					data: loginPayload,
 					headers: { 'X-Company-Auto-Resolve': '1' }
 				});
-				localStorage.setItem('username', this.loginForm.userName);
+				if (demo && data.companyCode !== 'demo') {
+					this.$message.error('体验服务器校验失败');
+					return;
+				}
+				if (!demo) localStorage.setItem('username', this.loginForm.userName);
 				localStorage.removeItem('password');
 				if (data.companyCode) {
 					localStorage.setItem('companyCode', String(data.companyCode).trim());
@@ -230,7 +247,7 @@ export default {
 				sessionStorage.setItem('loginEntrySaasMode', this.configStore && this.configStore.saasMode ? '1' : '0');
 				sessionStorage.setItem('accessToken', data.accessToken);
 				sessionStorage.setItem('refreshToken', data.refreshToken);
-				const preferenceResult = await this.persistLoginPreference();
+				const preferenceResult = demo ? null : await this.persistLoginPreference();
 				if (preferenceResult && preferenceResult.warningMessage) {
 					this.$message.warning(preferenceResult.warningMessage);
 				} else {
@@ -249,7 +266,7 @@ export default {
 					}
 					const confirmed = await this.confirmLoginLocationCollection();
 					if (confirmed) {
-						return this.performPasswordLogin(false, true);
+						return this.performPasswordLogin(false, true, demo);
 					}
 					return;
 				}
@@ -586,6 +603,54 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.experience {
+	margin-bottom: 20px;
+	padding-bottom: 15px;
+	border-bottom: 1px solid var(--auth-line, #e4e7ef);
+	h2 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 600; }
+	p { margin: 9px 0 0; color: var(--im-text-color-light, #636573); font-size: 12px; line-height: 18px; }
+}
+.experience-choices {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 7px;
+	button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		height: 46px;
+		padding: 0;
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--im-text-color);
+		cursor: pointer;
+		background: var(--auth-fill, #f7f8fd);
+		border: 1px solid var(--auth-line, #e3e6f3);
+		border-radius: 10px;
+		&:hover:not(:disabled), &:focus-visible { border-color: var(--im-color-primary); color: var(--im-color-primary); }
+		&:disabled { opacity: .55; cursor: not-allowed; }
+		span {
+			display: grid;
+			place-items: center;
+			width: 25px;
+			height: 25px;
+			border-radius: 50%;
+			font-size: 12px;
+			background: #f9e1cf;
+			color: #8f411d;
+		}
+		&:nth-child(2) span { background: #d9eae5; color: #296050; }
+		&:nth-child(3) span { background: #e6e3fa; color: #514990; }
+	}
+}
+.login-view:not(.white-backgroup) {
+	overflow-y: auto;
+	.content { align-items: flex-start; height: max-content; padding: 18px 14px 60px; }
+	.content .form { margin: auto; max-width: 100%; padding: 18px; }
+	.content .form .title { margin: 0 0 12px; }
+}
 .connection-status {
 	margin-bottom: 16px;
 	padding: 10px 12px;
