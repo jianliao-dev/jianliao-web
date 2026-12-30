@@ -27,7 +27,7 @@
 							type="button" :disabled="loading || configStore.configLoadFailed"
 							:aria-label="'以' + name + '的身份体验'" @keyup.enter.stop
 							@click="performPasswordLogin(false, false, index + 1)">
-							<span aria-hidden="true">{{ name.slice(-1) }}</span>{{ name }}
+							<img :src="experienceAvatars[index]" alt="" width="28" height="28" />{{ name }}
 						</button>
 					</div>
 					<p>账号共享，消息对其他体验者可见。请勿发送隐私信息。</p>
@@ -138,6 +138,7 @@ export default {
 		};
 		return {
 			experienceNames: ['林夏', '小周', '阿宁'],
+			experienceAvatars: ['./demo/linxia.jpg', './demo/xiaozhou.jpg', './demo/aning.jpg'],
 			retrying: false,
 			loading: false,
 			rememberPassword: false,
@@ -631,18 +632,7 @@ export default {
 		border-radius: 10px;
 		&:hover:not(:disabled), &:focus-visible { border-color: var(--im-color-primary); color: var(--im-color-primary); }
 		&:disabled { opacity: .55; cursor: not-allowed; }
-		span {
-			display: grid;
-			place-items: center;
-			width: 25px;
-			height: 25px;
-			border-radius: 50%;
-			font-size: 12px;
-			background: #f9e1cf;
-			color: #8f411d;
-		}
-		&:nth-child(2) span { background: #d9eae5; color: #296050; }
-		&:nth-child(3) span { background: #e6e3fa; color: #514990; }
+		img { border-radius: 50%; object-fit: cover; }
 	}
 }
 .login-view:not(.white-backgroup) {

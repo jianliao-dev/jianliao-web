@@ -9,7 +9,7 @@ const server=createServer((req,res)=>{
  if(!p.startsWith(root)||p.includes('..'))return res.writeHead(404).end()
  const file='dist/'+(p.substring(root.length)||'index.html')
  if(!path.resolve(file).startsWith(path.resolve('dist')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
- const mime={js:'application/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',ttf:'font/ttf'}
+ const mime={js:'application/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',jpg:'image/jpeg',ttf:'font/ttf'}
  res.setHeader('Content-Type',mime[file.split('.').pop()]||'application/octet-stream')
  fs.createReadStream(file).pipe(res)
 })
@@ -34,6 +34,8 @@ async function check(){
  await form.locator('input[type=password]').waitFor()
  const choices=form.locator('.experience-choices button')
  assert.equal(await choices.count(),3)
+ await choices.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())))
+ assert.equal(await choices.locator('img').count(),3)
  assert(api.includes('/system/config'))
  assert(!api.includes('/login'))
  const button=form.locator('.submit-btn')

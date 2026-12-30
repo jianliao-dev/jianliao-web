@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+<g stroke="#392e2b" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+<g transform="rotate(-7 150 153)">
+<path d="M64 109 L68 50 Q69 30 91 42 L126 66 Q151 61 180 66 L213 42 Q234 32 236 55 L239 108 C285 185 236 220 150 220 C59 220 18 184 64 109Z" fill="#fff8ef"/>
+<path d="M82 81 L84 56 L105 71M197 72 L219 56 L221 82" fill="#ffa29d" stroke="none"/>
+<ellipse cx="87" cy="157" rx="19" ry="11" fill="#ffa198" stroke="none"/>
+<ellipse cx="215" cy="157" rx="19" ry="11" fill="#ffa198" stroke="none"/>
+<path d="M65 148 L37 142 M64 161 L39 166 M236 148 L263 144 M238 161 L261 168" fill="none" stroke-width="5"/>
+<circle cx="105" cy="132" r="8" fill="#392e2b"/><path d="M175 122 L194 131 L176 138" fill="none"/>
+<path d="M132 146 Q137 155 150 143 Q162 155 169 146 Q156 194 132 146Z" fill="#eb716d" stroke-width="5"/>
+<path d="M90 218 Q49 207 79 181 Q108 166 117 213 M182 213 Q194 165 222 182 Q249 206 211 218" fill="#fff8ef"/>
+</g>
+<g transform="translate(37 61)"><path d="M0 -19 Q3 -3 16 0 Q2 4 0 19 Q-4 4 -16 0 Q-4 -2 0 -19" fill="#ffcc42" stroke="#b87519" stroke-width="3"/></g>
+<g transform="translate(254 36) scale(.8)"><path d="M0 -19 Q3 -3 16 0 Q2 4 0 19 Q-4 4 -16 0 Q-4 -2 0 -19" fill="#ffcc42" stroke="#b87519" stroke-width="3"/></g>
+<rect x="50" y="211" width="200" height="64" rx="31" fill="#d6652d" stroke="#fff" stroke-width="6"/>
+<text x="150" y="256" text-anchor="middle" stroke="none" fill="#fff" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="bold" font-size="40">出发！</text></g></svg>

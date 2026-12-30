@@ -1,24 +1,51 @@
 # 简聊 Web · Jianliao Web
 
-简聊是一款微信风格的即时通讯应用。Web 客户端通过 HTTPS 登录，通过 WebSocket 实时接收私聊和群聊消息。
+简聊是一款微信风格的开源即时通讯客户端。用浏览器或 Windows 桌面版登录，和好友私聊、在群里分享照片与文件，或随时回看聊天记录。
 
-**[打开在线体验](https://jianliao-dev.github.io/jianliao-web/#/login)** · [本地运行](#本地运行) · [MIT 许可](LICENSE) · [反馈问题](https://github.com/jianliao-dev/jianliao-web/issues)
+**[在线体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64 桌面版](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip)**　·　[演示账号](#演示账号)　·　[界面截图](#界面截图)　·　[本地运行](#本地运行)　·　[MIT 许可](LICENSE)
 
-## 在线体验
+![周末出游计划群聊，展示白桥照片、骑行路线 PDF 和猫咪贴纸](docs/screenshots/weekend.png)
 
-[打开简聊，选一个身份直接聊天](https://jianliao-dev.github.io/jianliao-web/#/login)。点击「一键体验」下的 **林夏、小周或阿宁**，无需注册或填写密码。使用自己的账号时，仍可从下方登录或扫码。
+## 演示账号
 
-**三个体验账号由所有访客共享。** 私聊和群聊都会保存到演示服务器，其他使用同一身份的访客也能看到。请勿发送个人信息、照片或密钥。如果所选身份已被其他访客使用，可以换一个身份。
+[打开登录页](https://jianliao-dev.github.io/jianliao-web/#/login)，点击「一键体验」下的头像即可进入演示服务器 `demo`，无需注册、输入账号或填写密码。
 
-### 两个窗口试试实时聊天
+| 选择身份 | 账号 | 可以先试试 |
+| --- | --- | --- |
+| <img src="public/demo/linxia.jpg" width="36" alt=""> 林夏 | `jldemo0001` | 打开「周末出游计划」，查看白桥照片和骑行路线卡 |
+| <img src="public/demo/xiaozhou.jpg" width="36" alt=""> 小周 | `jldemo0002` | 在「窗边咖啡馆」下载手冲笔记，看看阿宁拍的曲奇 |
+| <img src="public/demo/aning.jpg" width="36" alt=""> 阿宁 | `jldemo0003` | 去「阳台植物交换」找养护卡，再去「光影放映室」看本周片单 |
 
-1. 在普通窗口选择「林夏」，再用隐私窗口或另一台设备选择「小周」。
-2. 用林夏给小周发一条私聊，切到第二个窗口回复。
-3. 两边都打开「周末出游计划」，发一条群消息，刷新后查看历史。也可以让朋友选「阿宁」加入聊天。
+**演示账号由访客共享。** 其他人使用同一身份时也能看到私聊和群聊记录。请勿发送个人信息、密码或私人文件。头像和配图为生成的演示素材。
 
-三人互为好友，另有「窗边咖啡馆」「光影放映室」「阳台植物交换」三个群。试试在聊天记录里找手冲咖啡的比例、周四的放映时间或薄荷的养护建议。
+想看实时收发？在浏览器里选择林夏，在桌面版或隐私窗口里选择小周。先互发一条私聊，再一起打开「周末出游计划」发送群消息。刷新后可以查看历史记录。
 
-体验账号可以查看会话、收发文字消息和标记已读。服务端限制修改密码、用户名和个人资料，禁止注销账号、绑定联系方式、建群和发起通话。正常退出登录不受影响。
+体验账号可以收发文字消息、查看图片和表情、下载示例文件。为了让大家都能继续使用，服务端限制修改密码、用户名、个人资料、绑定联系方式、注销账号、建群和发起通话。可正常退出登录。
+
+## Windows 桌面版
+
+[下载简聊桌面版 1.3.0 · Windows x64 便携包](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip)　·　[查看桌面源码和构建方法](desktop/windows/README.md)
+
+将 ZIP **完整解压**，打开 `Jianliao` 文件夹中的 `Jianliao.exe`。桌面版使用 WebView2 在独立窗口加载在线体验站，需要联网。适用于 Windows 10 / 11 x64，需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。其他系统可使用[网页版](https://jianliao-dev.github.io/jianliao-web/#/login)。
+
+此版本未做代码签名。下载后可用 PowerShell 执行 `Get-FileHash .\Jianliao-Desktop-1.3.0-win-x64.zip`，核对 SHA-256。
+
+```text
+5FF41733DAB500D39B0BF0473274013BF9F33BB658989E249190626B81E554C5
+```
+
+## 界面截图
+
+| 一键登录 | 好友私聊 |
+| --- | --- |
+| [![登录页的三个体验身份](docs/screenshots/login.png)](docs/screenshots/login.png) | [![林夏和小周分享骑行照片与贴纸](docs/screenshots/zhou.png)](docs/screenshots/zhou.png) |
+
+<details>
+<summary>展开查看「窗边咖啡馆」群聊和文件卡片</summary>
+
+![窗边咖啡馆中展示手冲笔记、咖啡照片和表情](docs/screenshots/cafe.png)
+
+</details>
 
 ## 本地运行
 
@@ -51,6 +78,8 @@ docker run --rm -p 127.0.0.1:8080:80 jianliao-web
 真实服务需要独立的简聊账号、有效的 TLS 证书、允许网页来源的跨域配置和支持 WebSocket 升级的网关。GitHub Pages 的网页来源为 `https://jianliao-dev.github.io`。本仓库不包含服务端、管理后台或部署密钥。
 
 一键体验通过 `POST /login?demo=1`（序号为 1、2、3）提交设备信息。服务端将序号映射到受限账号并执行常规登录校验。自建服务需实现对应接口、限制共享账号权限，或移除体验入口。请勿在前端或公开仓库保存密码。
+
+[反馈问题](https://github.com/jianliao-dev/jianliao-web/issues) 时请勿附上密码、登录凭证或私人聊天记录。
 
 ### 验证
 
