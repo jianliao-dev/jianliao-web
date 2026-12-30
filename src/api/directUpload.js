@@ -1,3 +1,4 @@
+import { isDemoAccount } from './demoMedia';
 import request from './httpRequest';
 import { FILE_UPLOAD_PATH, IMAGE_UPLOAD_PATH, VIDEO_UPLOAD_PATH } from './endpointConfig';
 import {
@@ -311,6 +312,7 @@ const multipartUploadFile = async (file, fileType, options = {}) => {
 };
 
 export const directUploadFile = async (file, fileType, options = {}) => {
+  if (isDemoAccount()) return { mode: 'proxy', reason: 'demo' };
   if (!file || !fileType && fileType !== 0) {
     return {
       mode: 'proxy',

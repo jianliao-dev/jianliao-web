@@ -6,6 +6,7 @@
 </template>
 
 <script>
+import { isDemoAccount, demoImagePath, demoDocumentPath } from '../../api/demoMedia';
 import { canFallbackToProxyUpload, directUploadByAction, getUploadFileType } from '../../api/directUpload';
 import { classifyUploadError, reportUploadSelected, reportUploadStage } from '../../api/uploadTelemetry';
 
@@ -78,7 +79,10 @@ export default {
 			let formData = new FormData()
 			formData.append('file', file.file)
 			let url = this.action;
-			url += this.action.includes("?") ? "&" : "?"
+			if (isDemoAccount() && this.telemetryPurpose === 'CHAT') {
+				url = fileType === 1 ? demoImagePath : demoDocumentPath;
+			}
+			url += url.includes("?") ? "&" : "?"
 			url += 'isPermanent=' + this.isPermanent;
 			const startedAt = Date.now();
 			return this.$http({
@@ -110,6 +114,13 @@ export default {
 			})
 		},
 		beforeUpload(file) {
+			if (isDemoAccount() && this.telemetryPurpose === 'CHAT') {
+				const image = getUploadFileType(this.action) === 1;
+				if (!(image ? /\.(jpe?g|png|webp|gif)$/i : /\.(pdf|txt)$/i).test(file.name)) {
+					this.$message.error(image ? '体验图片支持 JPG、PNG、GIF 和 WebP' : '体验文件支持 PDF 和 UTF-8 文本文件');
+					return false;
+				}
+			}
 			// 校验文件类型
 			if (this.fileTypes && this.fileTypes.length > 0) {
 				let fileType = String(file.type || '').toLowerCase();

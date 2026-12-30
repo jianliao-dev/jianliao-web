@@ -106,7 +106,7 @@
 										<i class="el-icon-picture-outline"></i>
 									</file-upload>
 								</div>
-								<div title="发送视频">
+								<div v-if="!demoSession" title="发送视频">
 					<file-upload :action="VIDEO_UPLOAD_PATH" :maxSize="webVideoUploadMaxBytes" telemetry-purpose="CHAT"
 										:fileTypes="['video/mp4', 'video/ogg', 'video/webm']" @before="onVideoBefore"
 										@success="onVideoSuccess" @fail="onVideoFail">
@@ -114,14 +114,14 @@
 									</file-upload>
 								</div>
 								<div title="发送文件">
-					<file-upload ref="fileUpload" :action="FILE_UPLOAD_PATH" :maxSize="webFileUploadMaxBytes" telemetry-purpose="CHAT"
+					<file-upload ref="fileUpload" :fileTypes="demoSession ? ['application/pdf', 'text/plain'] : null" :action="FILE_UPLOAD_PATH" :maxSize="webFileUploadMaxBytes" telemetry-purpose="CHAT"
 										@before="onFileBefore" @success="onFileSuccess" @fail="onFileFail">
 										<i class="el-icon-wallet"></i>
 									</file-upload>
 								</div>
 								<div title="回执消息" v-show="isGroup" class="icon iconfont icon-receipt"
 									:class="isReceipt ? 'chat-tool-active' : ''" @click="onSwitchReceipt"></div>
-								<div title="发送语音" class="el-icon-microphone" @click="showRecordBox()"></div>
+								<div v-if="!demoSession" title="发送语音" class="el-icon-microphone" @click="showRecordBox()"></div>
 								<template v-if="!showHeaderActions">
 									<div v-for="action in conversationActions" :key="action.title"
 										:title="action.title" :class="action.icon" @click="action.run()"></div>
@@ -212,6 +212,7 @@ import ChatInput from "./ChatInput";
 import ChatQuoteMessage from "./ChatQuoteMessage.vue";
 import HeadImage from "../common/HeadImage.vue";
 import configStore from "../../store/configStore";
+import { isDemoAccount, demoImagePath } from '../../api/demoMedia';
 import { FILE_UPLOAD_PATH, IMAGE_UPLOAD_PATH, VIDEO_UPLOAD_PATH } from '../../api/endpointConfig';
 import { canFallbackToProxyUpload, directUploadFile, FILE_TYPE } from '../../api/directUpload';
 import { getTrustedRequestErrorMessage } from '../../api/httpRequest';
@@ -1683,7 +1684,7 @@ export default {
 				const startedAt = Date.now();
 				let formData = new FormData()
 				formData.append('file', file)
-				return this.$http.post(IMAGE_UPLOAD_PATH, formData, {
+				return this.$http.post(this.demoSession ? demoImagePath : IMAGE_UPLOAD_PATH, formData, {
 					headers: {
 						'Content-Type': 'multipart/form-data'
 					}
@@ -2916,6 +2917,7 @@ export default {
 		}
 	},
 	computed: {
+		demoSession: isDemoAccount,
 		mine() {
 			return this.userStore.userInfo;
 		},
@@ -3086,10 +3088,12 @@ export default {
 			return Number.isFinite(maxMb) && maxMb > 0 ? Math.min(50, maxMb) : 50;
 		},
 		webFileUploadMaxMb() {
+			if (this.demoSession) return 5;
 			const maxMb = Number(this.featureFlags.webFileUploadMaxMb);
 			return Number.isFinite(maxMb) && maxMb > 0 ? maxMb : 20;
 		},
 		webImageUploadMaxMb() {
+			if (this.demoSession) return 2;
 			const maxMb = Number(this.featureFlags.webImageUploadMaxMb);
 			return Number.isFinite(maxMb) && maxMb > 0 ? maxMb : 20;
 		},

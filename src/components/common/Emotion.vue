@@ -25,6 +25,12 @@
 						<div class="sticker-empty" v-else>请输入表情名称进行搜索</div>
 					</template>
 					<template v-else-if="isDefaultTab">
+						<div v-if="demoSession" class="demo-stickers">
+							<button v-for="sticker in demoStickers" :key="sticker.name" type="button"
+								:title="sticker.name" @click="onClickSticker(sticker)">
+								<img :src="sticker.imageUrl" :alt="sticker.name">
+							</button>
+						</div>
 						<div class="emotion-items">
 							<div class="emotion-item" v-for="(emoText, i) in defaultEmotions" :key="`default-${i}`"
 								@click="onClickEmo(emoText)">
@@ -77,6 +83,7 @@
 </template>
 
 <script>
+import { isDemoAccount } from '../../api/demoMedia';
 
 export default {
 	name: "emotion",
@@ -87,6 +94,10 @@ export default {
 				x: 0,
 				y: 0
 			},
+			demoSession: isDemoAccount(),
+			demoStickers: [['ok', '收到啦'], ['go', '出发'], ['nice', '太棒了'], ['love', '爱了']].map(([key, name]) => ({
+				name, imageUrl: 'https://jianliao-dev.github.io/jianliao-web/demo/cat-' + key + '.svg', width: 110, height: 110
+			})),
 			albumList: [],
 			selectedAlbumId: 'default',
 			albumPage: 0,
@@ -112,7 +123,7 @@ export default {
 		}
 	},
 	created() {
-		this.loadAlbums();
+		if (!this.demoSession) this.loadAlbums();
 	},
 	beforeDestroy() {
 		this.clearSearchTimer();
@@ -328,6 +339,7 @@ export default {
 			return this.selectedAlbumId === 'default';
 		},
 		albumBarItems() {
+			if (this.demoSession) return [];
 			const searchItem = [{ id: 'search', name: '搜索表情', isSearch: true }];
 			const defaultItem = [{ id: 'default', name: '默认表情', isDefault: true }];
 			return searchItem.concat(defaultItem, this.albumList || []);
@@ -373,6 +385,21 @@ export default {
 
 	.emotion-section {
 		padding-bottom: 8px;
+	}
+
+	.demo-stickers {
+		display: flex;
+		margin-bottom: 6px;
+		button {
+			flex: 1;
+			padding: 2px;
+			background: transparent;
+			border: none;
+			border-radius: 6px;
+			cursor: pointer;
+			&:hover, &:focus-visible { background: #eff5f2; }
+		}
+		img { width: 62px; height: 62px; display: block; margin: auto; }
 	}
 
 	.emotion-items {

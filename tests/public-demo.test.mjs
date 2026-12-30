@@ -1,15 +1,16 @@
+import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { retireLocalSession } from '../src/utils/retireLocalSession.mjs'
 
-test('正式版只连接公开 API 和 WebSocket，登录表单不包含模拟身份', async () => {
+test('正式版使用公开 API、WebSocket 和统计站点，登录表单不包含模拟身份', async () => {
   const source = readFileSync('src/api/runtimeEndpoint.js', 'utf8')
   const endpoints = await import('data:text/javascript,' + encodeURIComponent(source))
   assert.deepEqual(endpoints.getOrderedApiBaseUrls(), ['https://api.jianliao.dev'])
   assert.deepEqual(endpoints.getOrderedWsUrls('wss://example.test'), ['wss://wss.jianliao.dev/im'])
   const html = readFileSync('public/index.html', 'utf8')
-  assert.match(html, /connect-src 'self' https:\/\/api\.jianliao\.dev wss:\/\/wss\.jianliao\.dev;/)
+  assert.match(html, /connect-src 'self' https:\/\/api\.jianliao\.dev wss:\/\/wss\.jianliao\.dev https:\/\/data\.atlasmesh\.io;/)
   const login = readFileSync('src/view/Login.vue', 'utf8')
   assert.match(login, /name="password"/)
   assert.match(login, /configStore.configLoadFailed/)
@@ -46,4 +47,28 @@ test('一键体验只发送角色序号和设备信息，不读取或保存表�
   assert.ok(login.includes('demo ? null : await this.persistLoginPreference()'))
   assert.ok(login.includes("demo && data.companyCode !== 'demo'"))
   assert.ok(login.includes('账号共享'))
+})
+
+test('只有公开体验站加载统计，聊天链接、附件和会话信息不进入统计', () => {
+  const run = (origin, pathname) => {
+    const window = {}
+    const document = { createElement: () => ({}), head: { appendChild: el => { window.src = el.src } } }
+    vm.runInNewContext(readFileSync('public/demo-stats.js', 'utf8'), { location: { origin, pathname }, window, document, URLSearchParams })
+    return window
+  }
+  const origin = 'https://jianliao-dev.github.io'
+  const path = '/jianliao-web/'
+  assert.equal(run('http://localhost', path).src, undefined)
+  assert.equal(run(origin, '/fork/').src, undefined)
+  const { src, _paq } = run(origin, path)
+  assert.equal(src, 'https://data.atlasmesh.io/s.js')
+  const config = Object.fromEntries(_paq)
+  assert.equal(config.setSiteId, '21')
+  assert.equal(config.setTrackerUrl, 'https://data.atlasmesh.io/collect')
+  const filter = config.setCustomRequestProcessing
+  assert.equal(filter('download=https://example.org/private.pdf'), '')
+  assert.equal(filter('link=https://example.org/private'), '')
+  const params = new URLSearchParams(filter('url=secret&urlref=secret&action_name=secret'))
+  assert.equal(params.get('url'), origin + path)
+  assert.equal(params.toString().includes('secret'), false)
 })

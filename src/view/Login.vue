@@ -239,6 +239,7 @@ export default {
 					this.$message.error('体验服务器校验失败');
 					return;
 				}
+				sessionStorage.setItem('demoSession', demo ? '1' : '0');
 				if (!demo) localStorage.setItem('username', this.loginForm.userName);
 				localStorage.removeItem('password');
 				if (data.companyCode) {

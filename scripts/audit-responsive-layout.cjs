@@ -26,6 +26,7 @@ async function check(){
  page.on('request',r=>{
    const url=new URL(r.url())
    if(url.origin==='https://api.jianliao.dev')api.push(url.pathname)
+   else if(url.origin==='https://data.atlasmesh.io'&&['/s.js','/collect'].includes(url.pathname))return
    else if(/^https?:/.test(url.protocol)&&url.origin!==new URL(base).origin)remote.push(url.origin)
  })
  await page.goto(base+'#/login')

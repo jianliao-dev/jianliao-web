@@ -1,3 +1,4 @@
+import { isDemoAccount } from './demoMedia';
 import request from './httpRequest';
 
 const FILE_TYPE_NAMES = {
@@ -71,6 +72,7 @@ const hasAccessToken = () => {
 };
 
 export const reportUploadStage = (file, stage, outcome, options = {}) => {
+  if (isDemoAccount()) return Promise.resolve(false);
   const telemetry = ensureUploadTelemetry(file, options.fileType, options.purpose);
   if (!telemetry || !hasAccessToken()) {
     return Promise.resolve(false);
