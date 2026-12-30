@@ -1,0 +1,88 @@
+{
+  "name": "jianliao-web",
+  "version": "1.3.0",
+  "private": true,
+  "packageManager": "npm@10.9.8",
+  "engines": {
+    "node": ">=22.19.0 <23",
+    "npm": "10.x"
+  },
+  "scripts": {
+    "prebuild": "node scripts/prepare-vue-demi.cjs",
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build && npm run audit:chat-bundle",
+    "build:pages": "npm run build:demo",
+    "test:message-sync": "node --test tests/message-sync.test.mjs tests/message-runtime.test.mjs tests/message-order.test.mjs tests/message-edit.test.mjs && node scripts/check-message-sync-wiring.cjs",
+    "test:websocket-recovery": "node --test tests/websocket-recovery.test.mjs tests/websocket-tab-coordinator.test.mjs tests/group-member-refresh.test.mjs && node scripts/check-websocket-recovery-wiring.cjs && node scripts/check-chat-loading-wiring.cjs && node scripts/check-group-refresh-wiring.cjs",
+    "test:media-playback": "node --test tests/media-playback.test.mjs tests/object-url-lifecycle.test.mjs",
+    "test:login-credential": "node --test tests/login-credential-policy.test.mjs",
+    "test:chat-switch": "node --test tests/chat-request-scope.test.mjs tests/message-send-queue.test.mjs tests/request-failure-policy.test.mjs tests/rate-limit-coordinator.test.mjs && node scripts/check-chat-switch-wiring.cjs && node scripts/check-startup-recovery-wiring.cjs",
+    "test:relationship-profile": "node --test tests/relationship-profile-contract.test.mjs tests/relationship-metrics-contract.test.mjs tests/reply-suggestion-contract.test.mjs tests/private-account-state.test.mjs",
+    "test:responsive-layout": "node --test tests/responsive-chat-layout.test.mjs tests/friend-card-layout.test.mjs tests/page-title.test.mjs",
+    "audit:responsive-layout": "node scripts/audit-responsive-layout.cjs",
+    "audit:chat-bundle": "node scripts/audit-chat-bundle.cjs",
+    "lint": "vue-cli-service lint src",
+    "test": "node --test tests/*.test.mjs",
+    "test:governance": "node --test tests/message-governance-capabilities.test.mjs",
+    "build:demo": "node scripts/build-demo.cjs"
+  },
+  "dependencies": {
+    "axios": "1.23.0",
+    "core-js": "3.38.1",
+    "element-ui": "2.15.14",
+    "js-audio-recorder": "1.0.7",
+    "js-base64": "3.7.7",
+    "localforage": "1.10.0",
+    "pinia": "^2.1.7",
+    "pinyin-pro": "^3.26.0",
+    "vue": "2.7.16",
+    "vue-axios": "3.5.2",
+    "vue-router": "3.6.5"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "~4.5.12",
+    "@vue/cli-plugin-eslint": "~4.5.12",
+    "@vue/cli-service": "~4.5.12",
+    "babel-eslint": "^10.1.0",
+    "eslint": "^6.7.2",
+    "eslint-plugin-vue": "^6.2.2",
+    "playwright-core": "1.66.1",
+    "sass": "1.32.12",
+    "sass-loader": "10.1.1",
+    "vue-template-compiler": "^2.6.11"
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "node": true
+    },
+    "extends": [
+      "plugin:vue/essential",
+      "eslint:recommended"
+    ],
+    "parserOptions": {
+      "parser": "babel-eslint"
+    },
+    "globals": {
+      "__static": "readonly"
+    },
+    "rules": {
+      "no-mixed-spaces-and-tabs": 0,
+      "generator-star-spacing": "off",
+      "no-tabs": "off",
+      "no-unused-vars": "off",
+      "no-unused-labels": "off",
+      "no-console": "off",
+      "vue/no-unused-components": "off",
+      "no-irregular-whitespace": "off",
+      "no-debugger": "off",
+      "no-useless-escape": "off"
+    }
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,388 @@
+// 普通浏览器没有 Electron 窗口拖动条，页面与挂载到 body 的抽屉使用同一尺寸。
+body.desktop-web { --window-bar-height: 0px; }
+
+// Element UI 会将确认框、消息、下拉层等挂在 body，不能依赖当前路由。
+body.desktop-overlays {
+  --overlay-accent: #964020;
+  --overlay-ink: #252529;
+  --overlay-muted: #666562;
+  --overlay-line: #e4e4df;
+  --overlay-fill: #f9f9f6;
+  --overlay-peach: #f5e6db;
+  --overlay-danger: #b63f35;
+  --overlay-shadow: 0 14px 48px rgba(55, 42, 29, .14), 0 2px 6px rgba(55, 42, 29, .05);
+  --overlay-float: 0 6px 24px rgba(55, 42, 29, .12);
+
+  // 只在弹层内部替换组件变量，避免影响主页面和通话画面。
+  :is(.el-dialog, .el-message-box, .el-drawer, .el-popover, .client-version-gate,
+      .right-menu, .emotion-box, .chat-at-box, .chat-group-readed, .user-info,
+      .app-container > .group-info, .acceptor-container, .taskbar-icon) {
+    --im-color-primary: var(--overlay-accent);
+    --im-color-primary-light-2: #aa5832;
+    --im-color-primary-light-9: #dcdad3;
+    --im-color-danger: var(--overlay-danger);
+    --im-text-color: var(--overlay-ink);
+    --im-text-color-primary: var(--overlay-ink);
+    --im-text-color-secondary: var(--overlay-muted);
+    --im-text-color-light: var(--overlay-muted);
+    --im-background-active: #f3f3ee;
+    --im-background-active-dark: var(--overlay-peach);
+    --im-border: 1px solid var(--overlay-line);
+    color: var(--overlay-ink);
+  }
+
+  .v-modal { background: #28231f; opacity: .34; }
+
+  // 保留组件的显隐、层级及拖动偏移。可滚动区域在标题与操作栏之间。
+  .el-dialog__wrapper, .el-message-box__wrapper {
+    display: flex;
+    padding: 36px 0 14px;
+  }
+  .el-message-box__wrapper::after { display: none; }
+
+  .el-dialog:not(.is-fullscreen), .el-message-box, .client-version-gate__card {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    margin: auto !important;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 50px);
+    border: 1px solid var(--overlay-line);
+    border-radius: 16px !important;
+    background: white;
+    box-shadow: var(--overlay-shadow) !important;
+    backdrop-filter: none;
+  }
+
+  .el-dialog__header, .el-message-box__header, .el-drawer__header {
+    flex: none;
+    padding: 16px 56px 16px 22px !important;
+    margin: 0;
+    border-bottom: 1px solid var(--overlay-line);
+    background: var(--overlay-fill);
+    text-align: left;
+  }
+
+  .el-dialog__title, .el-message-box__title, .el-drawer__header {
+    color: var(--overlay-ink);
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 24px;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .el-dialog__headerbtn, .el-message-box__headerbtn, .el-drawer__close-btn {
+    position: absolute;
+    right: 14px;
+    top: 13px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--overlay-muted);
+    i { color: inherit; font-size: 17px; transform: none; }
+    &:hover {
+      background: #efede7;
+      i { color: var(--overlay-ink); transform: none; }
+    }
+  }
+
+  .el-dialog__body, .el-message-box__content {
+    min-height: 0;
+    padding: 20px 22px !important;
+    color: var(--overlay-ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .el-dialog__footer, .el-message-box__btns {
+    flex: none;
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--overlay-line);
+    text-align: right;
+    .el-button { min-width: 84px; min-height: 36px; font-size: 14px; padding: 9px 18px; }
+  }
+
+  .el-message-box {
+    width: 412px;
+    padding: 0;
+    .el-message-box__container { display: flex; align-items: flex-start; gap: 12px; }
+    .el-message-box__status {
+      position: static;
+      transform: none;
+      font-size: 22px !important;
+      line-height: 24px;
+    }
+    .el-message-box__message {
+      padding: 0;
+      min-width: 0;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      p { line-height: 24px; }
+    }
+    .el-message-box__input { padding-top: 12px; }
+    .el-message-box__errormsg { min-height: 0; margin: 6px 0 0; color: var(--overlay-danger); }
+    .el-message-box__errormsg:empty { display: none; }
+    .el-message-box__btns { border: 0; padding-top: 0; }
+  }
+
+  :is(.el-dialog, .el-message-box, .el-drawer, .el-popover, .client-version-gate,
+      .user-info, .app-container > .group-info, .emotion-box) {
+    .el-button {
+      border-radius: 8px;
+      box-shadow: none;
+      transition: background .15s, color .15s, border-color .15s;
+      &:hover { transform: none; box-shadow: none; }
+      &.el-button--default {
+        color: var(--overlay-ink);
+        background: var(--overlay-fill);
+        border-color: var(--overlay-line);
+        &:hover, &:focus { background: #efefea; border-color: #d4d1ca; }
+      }
+      &.el-button--primary {
+        color: white;
+        background: var(--overlay-accent);
+        border-color: transparent;
+        &.is-plain { color: var(--overlay-accent); background: var(--overlay-peach); }
+        &:hover, &:focus { background: #803619; color: white; }
+      }
+      &.el-button--danger:not(.is-disabled) {
+        background: var(--overlay-danger);
+        &:hover { background: #99352c; }
+      }
+      &.el-button--text { color: var(--overlay-accent); }
+      &.is-disabled:not(.el-button--text) {
+        color: #77736d;
+        background: #e8e5df;
+        border-color: transparent;
+      }
+      &.el-button--text.is-disabled { color: #aaa69f; }
+    }
+    button:focus-visible { outline: 2px solid var(--overlay-accent); outline-offset: 2px; }
+    .el-input__inner, .el-textarea__inner {
+      color: var(--overlay-ink);
+      border: 1px solid var(--overlay-line);
+      background: var(--overlay-fill);
+      box-shadow: none;
+      border-radius: 8px;
+      &:hover { border-color: #c9c6bf; }
+      &:focus {
+        background: white;
+        border-color: var(--overlay-accent);
+        box-shadow: 0 0 0 2px #f8ede6;
+      }
+      &::placeholder { color: #85837e; }
+      &:disabled { background: #efefea; color: var(--overlay-muted); }
+    }
+    .el-input__count, .el-input__count-inner { background: transparent; color: var(--overlay-muted); }
+    .is-error .el-input__inner,
+    .is-error .el-textarea__inner, .el-input__inner.invalid, .el-textarea__inner.invalid {
+      border-color: var(--overlay-danger);
+    }
+    .el-checkbox__inner { border-radius: 4px !important; }
+    .el-checkbox__input:not(.is-disabled) {
+      &.is-checked .el-checkbox__inner, &.is-indeterminate .el-checkbox__inner {
+        background: var(--overlay-accent);
+        border-color: var(--overlay-accent);
+      }
+      &.is-focus .el-checkbox__inner, .el-checkbox__inner:hover { border-color: var(--overlay-accent); }
+    }
+    .el-tag.el-tag--light:not(.el-tag--danger):not(.el-tag--warning):not(.el-tag--success):not(.el-tag--info) {
+      color: var(--overlay-accent);
+      background: var(--overlay-peach);
+      border-color: transparent;
+    }
+    .el-tabs__item:hover, .el-tabs__item.is-active { color: var(--overlay-accent); }
+    .el-tabs__active-bar { background: var(--overlay-accent); }
+    .el-tabs__nav-wrap::after { background: var(--overlay-line); height: 1px; }
+    .el-loading-spinner .path { stroke: var(--overlay-accent); }
+  }
+
+  .el-alert.is-light {
+    border-radius: 9px;
+    &.el-alert--info { background: var(--overlay-fill); color: var(--overlay-muted); }
+    &.el-alert--warning { background: #fff5e5; color: #8a5214; }
+    .el-alert__description { color: inherit; }
+  }
+
+  // 保留消息队列计算的 top 和各条消息自身高度，整体避开窗口工具栏。
+  .el-message, .el-notification {
+    max-width: calc(100vw - 32px);
+    margin-top: 12px;
+    background: white !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--overlay-line) !important;
+    box-shadow: var(--overlay-float);
+    overflow-wrap: anywhere;
+  }
+  .el-message {
+    width: max-content;
+    padding: 11px 16px !important;
+    &.is-closable { padding-right: 42px !important; }
+    .el-message__icon { font-size: 18px; margin-right: 9px; }
+    .el-message__content { color: var(--overlay-ink) !important; line-height: 21px; min-width: 0; }
+    .el-message__closeBtn { color: var(--overlay-muted); }
+  }
+  :is(.el-message, .el-message-box, .el-notification, .client-version-gate) {
+    .el-icon-info { color: var(--overlay-accent); }
+    .el-icon-warning, .client-version-gate__icon { color: #b46b1e; }
+    .el-icon-success { color: #427565; }
+    .el-icon-error { color: var(--overlay-danger); }
+  }
+
+  .client-version-gate {
+    background: rgba(40, 35, 31, .5);
+    .client-version-gate__card { overflow: auto; align-items: center; }
+    h2 { color: var(--overlay-ink); }
+    p { overflow-wrap: anywhere; color: var(--overlay-muted); }
+  }
+
+  // 会话转发、好友邀请和群成员选择共用双栏与搜索样式。
+  .el-dialog {
+    .el-form-item__label { color: var(--overlay-muted); }
+    .el-form-item__content { overflow-wrap: anywhere; }
+    .el-form-item__error { position: static; line-height: 18px; }
+    .el-select { max-width: 100%; }
+    .protected-mode-tip { border-radius: 8px; color: var(--overlay-danger); }
+    .chat-selector, .add-group-member, .group-member-selector {
+      .left-box, .right-box {
+        flex: 1;
+        min-width: 0;
+        border: var(--im-border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .arrow { color: var(--overlay-muted); padding: 0 8px; }
+      .right-box .tip {
+        height: auto;
+        min-height: 34px;
+        background: var(--overlay-fill);
+        line-height: 22px;
+        text-indent: 0;
+        padding: 6px 10px;
+        .el-button { margin-left: 8px; padding: 0; }
+      }
+      .scroll-box, .left-scroll-box, .el-scrollbar {
+        height: clamp(144px, 100vh - 305px, 400px) !important;
+      }
+      .right-scroll-box { height: clamp(164px, 100vh - 275px, 442px) !important; }
+    }
+    &.add-friend {
+      .scroll-box, .no-data-tip { height: min(400px, 100vh - 228px); }
+      .item { padding: 0 10px; border-radius: 9px; }
+      .item:hover { background: var(--overlay-fill); }
+    }
+  }
+  #app .user-profile-dialog .user-profile-card {
+    background: white;
+    .user-name { text-shadow: none; }
+    .signature-empty {
+      background: var(--overlay-fill);
+      border-color: #d7d2c9;
+      .empty-icon { background: var(--overlay-peach); color: var(--overlay-accent); }
+      &:hover { background: #f3f3ee; box-shadow: none; }
+    }
+  }
+  .friend-apply .el-dialog .tip { margin-top: 10px; color: var(--overlay-muted); line-height: 1.6; }
+  .chat-record audio { max-width: 100%; }
+  .el-drawer {
+    max-width: 100vw;
+    padding-top: var(--window-bar-height, 25px);
+    box-shadow: var(--overlay-shadow);
+    .el-drawer__header { position: relative; margin-bottom: 16px; }
+    .chat-history { padding: 0 22px; }
+    .chat-tabs { min-height: 0; }
+    .chat-image-video.active, .chat-history-item.active { background: var(--overlay-peach); }
+  }
+
+  // 浮层沿用组件的定位、显示条件和点击区域。
+  .el-select-dropdown, .el-autocomplete-suggestion, .el-picker-panel, .el-popover,
+  .right-menu, .emotion-box, .chat-at-box, .chat-group-readed,
+  .app-container > .user-info, .app-container > .group-info, .acceptor-container {
+    max-width: calc(100vw - 16px);
+    background: white;
+    border: 1px solid var(--overlay-line);
+    border-radius: 12px;
+    box-shadow: var(--overlay-float);
+    backdrop-filter: none;
+  }
+  .el-select-dropdown__item, .el-autocomplete-suggestion li {
+    color: var(--overlay-ink);
+    &.hover, &:hover, &.highlighted { background: var(--overlay-fill); }
+    &.selected { color: var(--overlay-accent); background: var(--overlay-peach); }
+    &.is-disabled { color: #aaa69f; }
+  }
+  .right-menu-mask .right-menu {
+    .menu-container { padding: 5px; max-height: calc(100vh - 42px); overflow-y: auto; }
+    .menu-item { padding: 9px 12px; border-radius: 7px; }
+    .menu-item:not(.danger):hover { background: var(--overlay-peach); color: var(--overlay-accent); }
+  }
+  #app .app-container {
+    .user-card .copy-btn:hover, .emotion-box .album-item:hover,
+    .emotion-box .album-item.active { background: var(--overlay-peach); box-shadow: none; }
+    .emotion-box .album-bar-wrapper { border-color: var(--overlay-line); }
+    .chat-group-readed .readed-header { background: var(--overlay-fill); }
+    .chat-group-readed {
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      .scroll-box { max-height: 50vh; }
+      .member-list { min-height: 0; }
+    }
+    .history-tip, .locate-tip {
+      background: white;
+      border-color: var(--overlay-line);
+      box-shadow: var(--overlay-float);
+      color: var(--overlay-accent);
+    }
+    .history-tip.history-success { color: #427565; }
+    .history-tip.history-error { color: var(--overlay-danger); }
+  }
+  :is(.el-dialog, .chat-group-readed) .tabs {
+    background: var(--overlay-fill);
+    .tab.active { box-shadow: none; background: var(--overlay-peach); }
+  }
+  .ai-reply-popper .ai-reply-item {
+    border-color: var(--overlay-line);
+    color: var(--overlay-ink);
+    &:hover { border-color: #d5a98e; background: var(--overlay-peach); }
+  }
+
+  // 图片和通话保留深色媒体区域与接听、拒绝的语义色。
+  .full-image {
+    .mask { background: #232427; opacity: .8; }
+    .close { top: 36px; background: #383632; opacity: .95; border-radius: 10px; }
+    .load-original { background: var(--overlay-fill); color: var(--overlay-ink); border-radius: 8px; }
+  }
+  .custom-dialog:not(.fullscreen), .taskbar-icon {
+    border-color: var(--overlay-line);
+    border-radius: 12px;
+    box-shadow: var(--overlay-shadow);
+  }
+  .custom-dialog .dialog-header {
+    background: var(--overlay-fill);
+    color: var(--overlay-ink);
+    border-color: var(--overlay-line);
+  }
+  .taskbar-icon { background: white; }
+  .taskbar-icon:hover { background: var(--overlay-fill); }
+
+  @media (max-width: 620px) {
+    .chat-group-readed-mask .chat-group-readed {
+      inset: 30px 0 10px !important;
+      margin: auto;
+      height: fit-content;
+    }
+    .el-dialog__body, .el-message-box__content { padding: 16px !important; }
+    .el-dialog__footer, .el-message-box__btns { padding-inline: 16px; }
+    .el-dialog :is(.chat-selector, .group-member-selector, .add-group-member) {
+      flex-direction: column;
+      gap: 10px;
+      .arrow { display: none; }
+      .left-box, .right-box { flex: none; width: 100%; }
+      .left-scroll-box, .scroll-box, .el-scrollbar { height: 25vh !important; }
+    }
+  }
+}

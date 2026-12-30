@@ -1,0 +1,35 @@
+// 公开介绍页也可通过路由直接进入，复用 App 的桌面样式标记和暖色变量。
+body.desktop-overlays #app > .landing-page {
+  --im-color-primary: var(--overlay-accent);
+  background: #f3f3ee;
+  color: var(--overlay-ink);
+  padding: clamp(52px, 9vh, 92px) clamp(16px, 4vw, 48px) 36px;
+  overflow-wrap: anywhere;
+
+  .hero h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.35; color: inherit; }
+  .hero p, .card p, .download-card p { color: var(--overlay-muted); line-height: 1.8; }
+  .actions, .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .grid, .download-grid, .content {
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 16px;
+  }
+  .card, .download-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid var(--overlay-line);
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(64, 48, 35, .04);
+    h2 { font-size: 18px; color: inherit; }
+  }
+  .btn, .go-home, .topic-link {
+    display: inline-block;
+    color: var(--overlay-accent);
+    padding: 9px 16px;
+    background: white;
+    border: 1px solid var(--overlay-line);
+    border-radius: 9px;
+    &:hover, &:focus-visible { background: var(--overlay-peach); }
+    &.primary { background: var(--overlay-accent); color: white; border-color: transparent; }
+    &.primary:hover { background: #803619; }
+  }
+}

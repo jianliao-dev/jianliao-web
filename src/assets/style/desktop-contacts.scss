@@ -1,0 +1,178 @@
+.home-page .app-container.desktop-contacts .friend-page {
+  .friend-items {
+    min-height: 0;
+    .el-scrollbar__wrap { overflow-x: hidden; }
+    .top-item, .friend-item {
+      margin: 0 8px 2px;
+      padding: 8px 10px;
+      height: 62px;
+      border-radius: 10px;
+    }
+    .top-item-name, .friend-name-text { font-weight: 600; }
+    .el-icon-arrow-right { color: var(--im-text-color-light); }
+    .request-icon {
+      display: flex;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--chat-own);
+      color: var(--chat-accent);
+      font-size: 20px;
+      .el-icon-plus { font-size: 12px; font-weight: bold; }
+      .unread-text { background: var(--chat-badge); top: -5px; }
+    }
+    .divider { border-color: var(--chat-divider); margin: 6px 18px; }
+    .letter { font-weight: 600; font-size: 12px; padding: 8px 19px 5px; }
+    .friend-online {
+      min-height: 0;
+      color: #25704a;
+      .online-icon { background: #38946c; }
+      .presence-text { overflow: hidden; text-overflow: ellipsis; }
+      .presence-text.offline { color: var(--im-text-color-light); }
+    }
+  }
+  .friend-avatar {
+    .avatar-text, .avatar-image { border-radius: 10px !important; }
+  }
+
+  > .container {
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      .el-button {
+        margin: 0;
+        border-radius: 8px;
+        font-weight: 500;
+        &--primary {
+          background: var(--chat-accent);
+          &:hover { background: #803619; }
+        }
+        &--danger {
+          background: white;
+          color: #ab443b;
+          border: 1px solid #ecd4ce;
+          &:hover { background: #fdf1ee; }
+        }
+      }
+    }
+  }
+
+  > .container > .friend-info {
+    min-height: 0;
+    overflow: auto;
+    align-items: flex-start;
+    padding: clamp(12px, 2vw, 28px);
+    .info-card {
+      margin: auto;
+      flex: none;
+      max-width: 530px;
+      padding: clamp(18px, 3vw, 36px);
+      border-radius: 16px;
+      border: var(--im-border);
+      background: white;
+      box-shadow: 0 6px 24px rgba(64, 48, 35, .04);
+      text-align: left;
+      overflow-wrap: anywhere;
+      .avatar-section { float: left; margin: 0 18px 0 0; }
+      .avatar-image { cursor: pointer; }
+      .name-header {
+        min-height: 76px;
+        margin: 0;
+        padding: 0;
+        gap: 8px;
+        border: 0;
+        .friend-name {
+          font-size: 22px;
+          line-height: 1.4;
+          &::after { display: none; }
+        }
+        .more-btn {
+          border-radius: 9px;
+          color: var(--im-text-color-light);
+          &:hover { color: var(--chat-accent); transform: none; }
+        }
+      }
+      .info-item-list {
+        margin: 22px 0;
+        border-block: var(--im-border);
+        padding: 12px 0;
+        .info-item {
+          align-items: baseline;
+          border: 0;
+          padding: 8px 0;
+          .info-label {
+            min-width: 78px;
+            color: var(--im-text-color-light);
+            margin-right: 12px;
+            font-weight: 400;
+          }
+          .info-value {
+            min-width: 0;
+            font-size: 14px;
+            font-style: normal;
+            color: var(--im-text-color);
+            .el-tag { flex: none; }
+            &.remark-content {
+              justify-content: flex-start;
+              .icon-modify:hover { background: var(--chat-own); transform: none; }
+            }
+          }
+        }
+      }
+      .account-state-tip { flex-basis: 100%; justify-content: center; flex-wrap: wrap; }
+      .btn-group .el-button:not(.el-button--text) { flex: 1; padding: 12px 8px; }
+      @media (max-height: 600px) {
+        padding: 16px;
+        .info-item-list {
+          margin: 12px 0;
+          padding: 6px 0;
+          .info-item { padding: 5px 0; }
+        }
+      }
+    }
+  }
+
+  // 申请列表随窗口伸缩，覆盖组件首次挂载时测量的固定高度。
+  .request-box {
+    min-height: 0;
+    padding: 0 clamp(12px, 2vw, 28px);
+    .el-tabs { display: flex; flex-direction: column; height: 100%; }
+    .el-tabs__header { flex: none; margin: 16px 0; border: 0; }
+    .el-tabs__nav {
+      border: none;
+      background: #e9e9e3;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .el-tabs__item {
+      color: var(--im-text-color-light);
+      padding: 0 14px;
+      border: none;
+      border-radius: 7px;
+      height: 34px;
+      line-height: 34px;
+      &:hover, &.is-active { color: var(--chat-accent); }
+      &.is-active { background: white; font-weight: 600; }
+    }
+    .el-tabs__content { flex: 1; min-height: 0; }
+    .el-tab-pane { height: 100%; }
+    .request-list, .no-data-tip { height: 100% !important; }
+    .el-scrollbar__wrap { overflow-x: hidden; }
+    .friend-request-item {
+      background: white;
+      border-radius: 12px;
+      border: var(--im-border);
+      padding: 16px;
+      margin: 0 0 10px;
+      flex-wrap: wrap;
+      gap: 12px;
+      cursor: default;
+      .request-info { flex: 1 1 130px; margin: 0; overflow-wrap: anywhere; text-align: left; }
+      .info-text { color: var(--im-text-color-light); word-break: normal; }
+      .btn-group { margin-left: auto; }
+    }
+  }
+}
