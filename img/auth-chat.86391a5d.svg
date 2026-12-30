@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>简聊 · Jianliao</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#0074ff"/>
+      <stop offset="1" stop-color="#0453fb"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".3" y1="0" x2=".6" y2="1">
+      <stop stop-color="#d6e2f7"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#tile)"/>
+  <g fill="white">
+    <path fill-rule="evenodd" d="M80 431V174c0-46 36-82 82-82h208c34 0 58 25 58 59v129c0 63-46 111-108 111H172c-12 0-18 2-27 8l-58 37c-4 2-7 0-7-5Zm53-76 19-12c6-4 12-6 21-6h138c-20-17-31-37-31-65v-5h53v8a20 20 0 0 0 40 0V146H163c-17 0-30 13-30 30Z"/>
+    <path fill="url(#fold)" d="M373 146h25c18 0 30 9 30 25v71h-55Z"/>
+  </g>
+</svg>

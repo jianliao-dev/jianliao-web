@@ -14,7 +14,8 @@
   queue.push(['setCustomRequestProcessing', function (query) {
     const params = new URLSearchParams(query);
     const download = params.get('download');
-    if (params.has('link') || (download && download !== base + 'downloads/Jianliao-Desktop-1.3.0-win-x64.zip')) return '';
+    const packages = ['1.3.0', '1.3.1'].map(version => base + 'downloads/Jianliao-Desktop-' + version + '-win-x64.zip');
+    if (params.has('link') || (download && !packages.includes(download))) return '';
     params.delete('urlref');
     params.set('url', base);
     params.set('action_name', '简聊 Web');
