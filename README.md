@@ -102,6 +102,12 @@ docker run --rm -p 127.0.0.1:8080:80 jianliao-web
 
 [反馈问题](https://github.com/jianliao-dev/jianliao-web/issues) 时请勿附上密码、登录凭证或私人聊天记录。
 
+### 浏览器快捷登录
+
+登录页只显示服务端已启用的 Google、Apple、Microsoft 和 GitHub 入口。首次授权可以验证并绑定已有账号，或在开放注册时按服务器要求创建独立账号。共享演示账号无法绑定。Windows 内嵌窗口保留原有登录方式。
+
+平台回调地址为 `https://api.jianliao.dev/oauth/callback/{provider}`，其中 `provider` 取 `google`、`apple`、`microsoft` 或 `github`。应用密钥仅保存在服务端。自托管时需同步修改服务端回调地址、返回站点和客户端的地址校验。
+
 ### 验证
 
 ```sh

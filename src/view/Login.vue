@@ -13,14 +13,20 @@
 				status-icon
 				:rules="rules"
 				@keyup.enter.native="submitForm()"
-				v-loading="loading"
+				v-loading="loading || oauthBusy"
 				element-loading-text="正在登录...">
 				<div class="title">简聊IM</div>
 				<div v-if="configStore.configLoadFailed" class="connection-status" role="status">
 					暂时无法连接服务器，请检查网络后重试。
 					<button type="button" :disabled="retrying" @click="retryConnection">{{ retrying ? '连接中…' : '重新连接' }}</button>
 				</div>
-				<section class="experience" aria-labelledby="experience-title">
+				<section v-if="oauthPending" class="oauth-bind">
+					<strong>已通过 {{ oauthName }} 验证</strong>
+					<p>输入已有简聊账号和密码，绑定后就能快捷登录。</p>
+					<button v-if="allowOAuthRegistration" type="button" @keyup.enter.stop @click="$router.push('/register?oauth=1')">注册新账号</button>
+					<button type="button" @keyup.enter.stop @click="cancelOAuth">取消绑定</button>
+				</section>
+				<section v-else class="experience" aria-labelledby="experience-title">
 					<h2 id="experience-title">一键体验</h2>
 					<div class="experience-choices">
 						<button v-for="(name, index) in experienceNames" :key="name"
@@ -64,7 +70,7 @@
 				<el-form-item prop="password">
 					<el-input type="password" name="password" autocomplete="current-password" v-model="loginForm.password" placeholder="密码" prefix-icon="el-icon-lock"></el-input>
 				</el-form-item>
-				<el-form-item class="login-options-item">
+				<el-form-item v-if="!oauthPending" class="login-options-item">
 					<div class="nav-tool-bar login-options">
 						<el-checkbox v-model="rememberPassword" :disabled="!credentialCapability.available" @change="onRememberPasswordChange">记住密码</el-checkbox>
 						<el-checkbox v-model="isAutoLogin" :disabled="!credentialCapability.available" @change="onAutoLoginChange">下次自动登录</el-checkbox>
@@ -78,12 +84,14 @@
 				<div v-if="configStore.features.loginLocationVerificationEnabled" class="login-location-notice">
 					登录时将请求当前位置，用于登录安全校验；Windows 客户端会同时校验脱敏 Wi-Fi 指纹。
 				</div>
-				<el-button class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">登录</el-button>
-				<div v-if="configStore.saasMode" class="switch-server" @click="goSwitchServer">
+				<el-button class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">{{ oauthPending ? '绑定并登录' : '登录' }}</el-button>
+				<OAuthOptions v-if="!oauthPending && !configStore.configLoadFailed" :options="oauthOptions" :busy="oauthBusy || loading" @start="startOAuth" />
+				<p v-if="oauthUnavailable" class="login-credential-hint" role="status">快捷登录暂不可用</p>
+				<div v-if="!oauthPending && configStore.saasMode" class="switch-server" @click="goSwitchServer">
 					<span class="switch-server__action">切换服务器</span>
 					<span class="switch-server__name">{{ currentServerName }}</span>
 				</div>
-				<div v-if="!configStore.configLoadFailed" class="qr-switch-btn" type="success" @click="toggleLoginMode">
+				<div v-if="!oauthPending && !configStore.configLoadFailed" class="qr-switch-btn" type="success" @click="toggleLoginMode">
 					<i class="iconfont icon-scan"></i>
 					扫码登录
 				</div>
@@ -99,6 +107,8 @@
 <script>
 import Icp from '../components/common/Icp.vue'
 import CaptchaImage from '../components/common/CaptchaImage.vue';
+import OAuthOptions from '../components/login/OAuthOptions.vue';
+import oauthLogin from '../components/login/oauthLogin';
 import QrLogin from '../components/login/QrLogin.vue';
 import { getClientIdentity } from '../api/clientIdentity';
 import { getClientRuntime } from '../api/clientRuntime';
@@ -126,7 +136,8 @@ import {
 
 export default {
 	name: "login",
-	components: { Icp, CaptchaImage, QrLogin },
+	mixins: [oauthLogin],
+	components: { Icp, CaptchaImage, QrLogin, OAuthOptions },
 	data() {
 		var checkUsername = (rule, value, callback) => {
 			if (!value) return callback(new Error('请输入用户名'));
@@ -212,6 +223,7 @@ export default {
 			const automatic = !!(options && options.automatic);
 			this.$refs.loginForm.validate((valid) => {
 				if (valid) {
+					if (this.oauthPending) return this.finishOAuth(true);
 					this.performPasswordLogin(automatic);
 				}
 			});
@@ -239,27 +251,7 @@ export default {
 					this.$message.error('体验服务器校验失败');
 					return;
 				}
-				sessionStorage.setItem('demoSession', demo ? '1' : '0');
-				if (!demo) localStorage.setItem('username', this.loginForm.userName);
-				localStorage.removeItem('password');
-				if (data.companyCode) {
-					localStorage.setItem('companyCode', String(data.companyCode).trim());
-					localStorage.setItem('companyScopeActive', '1');
-				}
-				sessionStorage.setItem('loginEntrySaasMode', this.configStore && this.configStore.saasMode ? '1' : '0');
-				sessionStorage.setItem('accessToken', data.accessToken);
-				sessionStorage.setItem('refreshToken', data.refreshToken);
-				const preferenceResult = demo ? null : await this.persistLoginPreference();
-				if (preferenceResult && preferenceResult.warningMessage) {
-					this.$message.warning(preferenceResult.warningMessage);
-				} else {
-					this.$message.success('登录成功');
-				}
-				try {
-					await this.configStore.loadConfig({ force: true });
-				} finally {
-					await this.$router.push('/home/chat');
-				}
+				await this.completeLogin(data, demo);
 			} catch (error) {
 				if (!automatic && Number(error && error.code) === 10020) {
 					if (locationRetry) {
@@ -278,6 +270,29 @@ export default {
 				}
 			} finally {
 				this.loading = false;
+			}
+		},
+		async completeLogin(data, demo, oauth = false) {
+			sessionStorage.setItem('demoSession', demo ? '1' : '0');
+			if (!demo && !oauth) localStorage.setItem('username', this.loginForm.userName);
+			localStorage.removeItem('password');
+			if (data.companyCode) {
+				localStorage.setItem('companyCode', String(data.companyCode).trim());
+				localStorage.setItem('companyScopeActive', '1');
+			}
+			sessionStorage.setItem('loginEntrySaasMode', this.configStore && this.configStore.saasMode ? '1' : '0');
+			sessionStorage.setItem('accessToken', data.accessToken);
+			sessionStorage.setItem('refreshToken', data.refreshToken);
+			const preferenceResult = demo || oauth ? null : await this.persistLoginPreference();
+			if (preferenceResult && preferenceResult.warningMessage) {
+				this.$message.warning(preferenceResult.warningMessage);
+			} else {
+				this.$message.success('登录成功');
+			}
+			try {
+				await this.configStore.loadConfig({ force: true });
+			} finally {
+				await this.$router.push('/home/chat');
 			}
 		},
 		async confirmLoginLocationCollection() {
@@ -565,7 +580,7 @@ export default {
 		        sessionStorage.removeItem('saasGatePassed');
 		    }
 			await credentialCapabilityPromise;
-			await this.restoreRememberedLogin();
+			if (!await this.initOAuth()) await this.restoreRememberedLogin();
 		}).catch((error) => {
 			if (Number(error && error.code) === 10016) {
 				this.isAutoLogin = false;
@@ -605,6 +620,11 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.oauth-bind {
+	margin-bottom: 18px;
+	p { font-size: 13px; line-height: 1.6; margin: 8px 0; }
+	button { color: var(--im-color-primary); background: none; border: 0; padding: 6px 16px 6px 0; cursor: pointer; }
+}
 .experience {
 	margin-bottom: 20px;
 	padding-bottom: 15px;

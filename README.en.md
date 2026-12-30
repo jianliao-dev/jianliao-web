@@ -100,6 +100,12 @@ The demo submits device information to `POST /login?demo=1` using slot 1, 2 or 3
 
 When [reporting an issue](https://github.com/jianliao-dev/jianliao-web/issues), omit credentials and private conversations.
 
+### Browser sign-in
+
+The login page lists Google, Apple, Microsoft and GitHub only when enabled on the server. On first use, verify and link an existing account or create an independent account under the server's registration rules. Shared demo accounts cannot be linked. The Windows embedded client keeps its existing sign-in options.
+
+Register `https://api.jianliao.dev/oauth/callback/{provider}` with each provider, using `google`, `apple`, `microsoft` or `github`. Keep credentials on the server. For self-hosting, update the callback, return site and client URL validation together.
+
 ### Verification
 
 ```sh

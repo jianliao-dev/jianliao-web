@@ -8,6 +8,7 @@
         <div class="title">
           <div>{{ modeNameMap[dataForm.mode] }}</div>
         </div>
+        <p v-if="pending" class="oauth-hint">注册后将绑定 {{ providerName }}，并使用新账号登录。</p>
         <el-form-item v-if="inviteCodeRequired" prop="inviteCode">
           <el-input v-model="dataForm.inviteCode" placeholder="邀请码" prefix-icon="el-icon-key" maxlength="50"></el-input>
         </el-form-item>
@@ -49,7 +50,7 @@
           </el-input>
         </el-form-item>
         <el-form-item>
-          <el-button class="submit-btn" type="primary" @click="submitForm()">注册</el-button>
+          <el-button class="submit-btn" type="primary" :loading="saving" @click="submitForm()">{{ pending ? "注册并绑定" : "注册" }}</el-button>
         </el-form-item>
         <div class="to-login">
           <router-link to="/login">已有账号？去登录</router-link>
@@ -71,6 +72,7 @@
 </template>
 
 <script>
+import { loginOptions, pendingKey, readPending, savePending } from '../utils/oauth.mjs'
 import CaptchaImage from '../components/common/CaptchaImage.vue';
 import Icp from '../components/common/Icp.vue'
 
@@ -108,6 +110,8 @@ export default {
       callback();
     };
     return {
+      pending: this.$route.query.oauth === '1' ? readPending(sessionStorage) : null,
+      saving: false,
       dataForm: {
         phone: '', email: '', code: '', mode: 'username', userName: '', password: '', confirmPassword: '', inviteCode: '', companyCode: ''
       },
@@ -142,10 +146,24 @@ export default {
           if (this.configStore && this.configStore.saasMode) {
             this.dataForm.companyCode = (localStorage.getItem("companyCode") || "").trim();
           }
-          this.$http({ url: "/register", method: 'post', data: this.dataForm }).then(() => {
+          if (this.saving) return
+          this.saving = true
+          const data = this.pending ? { proof: this.pending.proof, registration: this.dataForm } : this.dataForm
+          this.$http({ url: "/register", params: this.pending ? { oauth: 1 } : undefined, method: 'post', data }).then(result => {
+            if (this._isDestroyed) return
+            if (this.pending) {
+              savePending(sessionStorage, this.pending.provider, this.pending.proof.secret, result.ticket)
+              this.$router.replace({ path: '/login', query: { oauth: result.ticket } })
+            }
             this.$message.success("注册成功！");
             localStorage.removeItem('inviteCode');
-          })
+          }).catch(() => {
+            if (this.pending && !this._isDestroyed) {
+              sessionStorage.removeItem(pendingKey)
+              this.$message.warning('注册未完成，请重新授权')
+              this.$router.replace('/login')
+            }
+          }).finally(() => { this.saving = false })
         }
       });
     },
@@ -192,6 +210,7 @@ export default {
     switchConfirmPassword() { this.isShowConfirmPwd = !this.isShowConfirmPwd; }
   },
   computed: {
+    providerName() { return this.pending ? loginOptions([this.pending.provider])[0].name : "" },
     config() { return this.configStore.registration || { enabled: true, mode: [] }; },
     registrationEnabled() {
       return this.config && this.config.enabled !== false;
@@ -218,6 +237,11 @@ export default {
     }
   },
   mounted() {
+    if (this.$route.query.oauth === '1' && !this.pending) {
+      this.$message.warning('快捷登录已失效，请重新授权')
+      this.$router.replace('/login')
+      return
+    }
     if (this.configStore.testBuild && this.configStore.testBuild.enabled) {
       this.$router.replace('/login');
       return;
@@ -280,6 +304,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.oauth-hint { font-size: 13px; line-height: 1.6; margin: 0 0 16px; }
 .register {
 	display: flex;
 	justify-content: space-around;
