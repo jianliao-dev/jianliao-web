@@ -22,6 +22,8 @@ async function checkMobile(browser, base, device) {
     '/message/private/delta': { items: [message], nextCursor: 1, hasMore: false }
   }
   let sent
+  let logout = false, configReads = 0, providerReads = 0
+  const changeScope = device === 'iPhone SE'
   page.setDefaultTimeout(7000)
   page.on('pageerror', e => errors.push(e.message))
   await page.routeWebSocket(/.*/, socket => socket.onMessage(raw => {
@@ -36,6 +38,18 @@ async function checkMobile(browser, base, device) {
       return route.fulfill({ path: 'dist/demo/' + url.pathname.split('/').pop(), contentType: 'image/svg+xml' })
     }
     if (url.origin !== 'https://api.jianliao.dev') return route.abort()
+    if (logout && req.method() === 'GET') {
+      if (url.pathname === '/system/config') {
+        configReads++
+        if (changeScope && configReads === 2) assert.equal(req.headers().companycode, 'demo')
+      }
+      if (url.pathname === '/oauth/providers') {
+        providerReads++
+        // WebKit 首次请求不返回，另外两种设备分别模拟单次及持续断网。
+        if (device === 'iPhone 15' && providerReads === 1) return
+        if (providerReads <= (device === 'Pixel 7' ? 2 : 1)) return route.abort('failed')
+      }
+    }
     let value = data[url.pathname] ?? (url.pathname.endsWith('/delta') ?
       { items: [], nextCursor: 0, hasMore: false, highWatermark: 0 } : [])
     if (req.method() === 'POST' && url.pathname === '/message/private/send') {
@@ -161,10 +175,24 @@ async function checkMobile(browser, base, device) {
     await nav('setting')
     await el('.setting-page.is-single-column').waitFor()
     if (await el('.settings-back').isVisible()) await tap('.settings-back')
+    logout = true
+    // 守卫选择企业后必须重新获取该企业配置，不能沿用选择前的响应。
+    if (changeScope) Object.assign(data['/system/config'], { saasMode: true, saasCompanyCodeRequired: false })
+    data['/oauth/providers'] = ['apple', 'github']
     await tap('.mobile-account')
     await fits('.login-view.white-backgroup .submit-btn')
+    if (device === 'Pixel 7') {
+      await fits('.oauth-unavailable button')
+      assert.equal(providerReads, 2)
+      assert(await el('.submit-btn').isEnabled())
+      await tap('.oauth-unavailable button')
+    }
+    await fits('.quick-buttons button')
+    assert.equal(configReads, changeScope ? 2 : 1)
+    assert.equal(providerReads, device === 'Pixel 7' ? 3 : 2)
+    assert.deepEqual((await page.locator('.quick-buttons button').allTextContents()).map(x => x.trim()), ['Apple', 'GitHub'])
     assert.deepEqual(errors, [])
-    console.log('PASS', device, '登录、聊天、底栏、通讯录、群组、设置、宽屏切换')
+    console.log('PASS', device, '登录、聊天、底栏、通讯录、群组、设置、宽屏切换、退出后快捷登录恢复')
   } catch (e) {
     console.error(device, errors, e.message)
     throw e

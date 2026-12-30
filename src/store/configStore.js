@@ -35,6 +35,18 @@ function parseBoolish(value, defaultValue = false) {
 let configLoadSeq = 0;
 let endpointRefreshListenerInstalled = false;
 
+export const getConfigScopeKey = () => {
+  const companyCode = (localStorage.getItem('companyCode') || '').trim();
+  const scopeActive = localStorage.getItem('companyScopeActive') === '1'
+    || sessionStorage.getItem('saasGatePassed') === '1'
+    || !!sessionStorage.getItem('accessToken');
+  const tokenFlag = sessionStorage.getItem('accessToken') ? 'login' : 'guest';
+  return `${tokenFlag}|${scopeActive ? companyCode : ''}`;
+};
+
+// 只交接本次导航刚刚取得的配置，企业或登录状态变化后必须重新加载。
+const preparedLogin = new WeakMap();
+
 function getConfigValue(config, ...keys) {
   if (!config || typeof config !== 'object') {
     return undefined;
@@ -244,6 +256,13 @@ export default defineStore('configStore', {
     switchFullScreen() {
       this.fullScreen = !this.fullScreen;
     },
+    loadLoginConfig(route) {
+      const prepared = preparedLogin.get(route);
+      preparedLogin.delete(route);
+      if (prepared && prepared.seq === configLoadSeq && prepared.scope === getConfigScopeKey()
+          && !this.configLoadFailed) return Promise.resolve();
+      return this.loadConfig();
+    },
     loadConfig(options = {}) {
       if (!endpointRefreshListenerInstalled && typeof window !== 'undefined') {
         endpointRefreshListenerInstalled = true;
@@ -270,6 +289,8 @@ export default defineStore('configStore', {
         configLoadSeq += 1;
       }
       const requestSeq = configLoadSeq + 1;
+      const guardRoute = options?.guardRoute;
+      const loginScope = guardRoute?.path === '/login' ? getConfigScopeKey() : null;
       configLoadSeq = requestSeq;
       this.configLoadingPromise = new Promise((resolve, reject) => {
         http({
@@ -286,8 +307,13 @@ export default defineStore('configStore', {
             return;
           }
           this.setConfig(config || {});
+          if (loginScope) preparedLogin.set(guardRoute, { seq: requestSeq, scope: loginScope });
           resolve();
         }).catch((res) => {
+          if (requestSeq !== configLoadSeq) {
+            reject(res);
+            return;
+          }
           this.configLoadFailed = true;
           console.warn('[Config] load failed, using cached defaults', res);
           reject(res);

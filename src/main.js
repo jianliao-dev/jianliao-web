@@ -23,7 +23,7 @@ import useChatStore from './store/chatStore.js'
 import useFriendStore from './store/friendStore.js'
 import useGroupStore from './store/groupStore.js'
 import useUserStore from './store/userStore.js'
-import useConfigStore from './store/configStore.js'
+import useConfigStore, { getConfigScopeKey } from './store/configStore.js'
 
 import { retireLocalSession } from './utils/retireLocalSession.mjs'
 
@@ -116,16 +116,7 @@ let configLoadingPromiseForGuard = null;
 let configScopeKeyForGuard = '';
 let configLoadingScopeKeyForGuard = '';
 
-const getConfigScopeKey = () => {
-  const companyCode = (localStorage.getItem('companyCode') || '').trim();
-  const scopeActive = localStorage.getItem('companyScopeActive') === '1'
-    || sessionStorage.getItem('saasGatePassed') === '1'
-    || !!sessionStorage.getItem('accessToken');
-  const tokenFlag = sessionStorage.getItem('accessToken') ? 'login' : 'guest';
-  return `${tokenFlag}|${scopeActive ? companyCode : ''}`;
-};
-
-const ensureConfigLoaded = async () => {
+const ensureConfigLoaded = async (to) => {
   const scopeKey = getConfigScopeKey();
   if (configLoadedForGuard && configScopeKeyForGuard === scopeKey) return;
   if (configLoadingPromiseForGuard) {
@@ -133,10 +124,10 @@ const ensureConfigLoaded = async () => {
       return configLoadingPromiseForGuard;
     }
     await configLoadingPromiseForGuard;
-    return ensureConfigLoaded();
+    return ensureConfigLoaded(to);
   }
   configLoadingScopeKeyForGuard = scopeKey;
-  const loadingPromise = configStoreForGuard.loadConfig({ force: configLoadedForGuard })
+  const loadingPromise = configStoreForGuard.loadConfig({ force: configLoadedForGuard, guardRoute: to })
     .then(() => {
       configLoadedForGuard = true;
       configScopeKeyForGuard = scopeKey;
@@ -155,7 +146,7 @@ const ensureConfigLoaded = async () => {
 };
 
 router.beforeEach(async (to, from, next) => {
-  await ensureConfigLoaded();
+  await ensureConfigLoaded(to);
 
   const shouldGate = !!configStoreForGuard.saasMode;
   const required = !!configStoreForGuard.saasCompanyCodeRequired;

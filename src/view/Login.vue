@@ -103,7 +103,10 @@
 				<el-button v-if="showAccountForm" class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">{{ oauthPending ? '绑定并登录' : '登录' }}</el-button>
 				<button v-if="oauthStep === 'bind'" type="button" class="oauth-back" @keyup.enter.stop @click="selectOAuthStep('choice')">返回选择</button>
 				<OAuthOptions v-if="!oauthPending && !configStore.configLoadFailed" :options="oauthOptions" :busy="oauthBusy || loading" @start="startOAuth" />
-				<p v-if="oauthUnavailable" class="login-credential-hint" role="status">快捷登录暂不可用</p>
+				<div v-if="oauthUnavailable && !oauthPending && !configStore.configLoadFailed" class="connection-status oauth-unavailable" role="status">
+					快捷登录暂不可用
+					<button type="button" @keyup.enter.stop @click="loadOAuthOptions">重试</button>
+				</div>
 				<div v-if="!oauthPending && configStore.saasMode" class="switch-server" @click="goSwitchServer">
 					<span class="switch-server__action">切换服务器</span>
 					<span class="switch-server__name">{{ currentServerName }}</span>
@@ -572,7 +575,8 @@ export default {
 		this.isAutoLogin = preferences.autoLogin;
 		this.applyTestBuildDefaults();
 		const credentialCapabilityPromise = this.refreshLoginCredentialCapability();
-		this.configStore.loadConfig().then(async () => {
+		this.configStore.loadLoginConfig(this.$route).then(async () => {
+			if (this._isDestroyed) return;
 			this.applyTestBuildDefaults();
 		    if (this.configStore.saasMode) {
 		        const cc = (localStorage.getItem('companyCode') || '').trim();
@@ -596,8 +600,9 @@ export default {
 		        localStorage.removeItem('companyScopeActive');
 		        sessionStorage.removeItem('saasGatePassed');
 		    }
+			const handledOAuth = await this.initOAuth();
 			await credentialCapabilityPromise;
-			if (!await this.initOAuth()) await this.restoreRememberedLogin();
+			if (!handledOAuth && !this._isDestroyed) await this.restoreRememberedLogin();
 		}).catch((error) => {
 			if (Number(error && error.code) === 10016) {
 				this.isAutoLogin = false;

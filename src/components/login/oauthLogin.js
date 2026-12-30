@@ -1,5 +1,6 @@
 import { MessageBox } from 'element-ui'
 import { authorizationUrl, browserSecret, loginOptions, pendingKey, readPending, savePending } from '../../utils/oauth.mjs'
+import { fetchOAuthOptions } from '../../utils/oauthOptions.mjs'
 
 export default {
   data() {
@@ -56,14 +57,25 @@ export default {
         if (!this._isDestroyed) this.$message.error('无法发起快捷登录，请重试')
       }
     },
+    async loadOAuthOptions() {
+      const { signal } = this.oauthAbort
+      if (signal.aborted || this.fetchingOptions) return
+      this.fetchingOptions = true
+      this.oauthUnavailable = false
+      try {
+        const options = await fetchOAuthOptions(this.$http, signal)
+        if (!signal.aborted) this.oauthOptions = options
+      } catch {
+        if (!signal.aborted) this.oauthUnavailable = true
+      } finally {
+        this.fetchingOptions = false
+      }
+    },
     async initOAuth() {
       const ticket = this.$route.query.oauth
       this.oauthAbort = new AbortController()
       if (window.chrome?.webview || window.electronAPI) return false
-      this.$http({ url: '/oauth/providers', method: 'get', hideErrorMessage: true,
-        signal: this.oauthAbort.signal }).then(list => {
-        if (!this._isDestroyed) this.oauthOptions = loginOptions(list)
-      }).catch(() => { this.oauthUnavailable = true })
+      this.loadOAuthOptions()
       const resume = this.$route.query.resumeOAuth === '1'
       if (ticket === undefined && !resume) {
         sessionStorage.removeItem(pendingKey)
