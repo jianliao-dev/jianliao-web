@@ -1,10 +1,27 @@
-# 简聊 Web · Jianliao Web
+<div align="center">
 
-简聊是一款微信风格的开源即时通讯客户端。用浏览器或 Windows 桌面版登录，和好友私聊、在群里分享照片与文件，或随时回看聊天记录。
+<img src="docs/logo.png" width="76" alt="Jianliao">
 
-**[在线体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64 桌面版](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip)**　·　[演示账号](#演示账号)　·　[界面截图](#界面截图)　·　[本地运行](#本地运行)　·　[MIT 许可](LICENSE)
+# 简聊 · Jianliao Web
 
-![周末出游计划群聊，展示白桥照片、骑行路线 PDF 和猫咪贴纸](docs/screenshots/weekend.png)
+微信风格的开源即时通讯客户端。在浏览器或 Windows 上和朋友聊天，一起发照片、传文件、约出行。
+
+[![MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/Windows-v1.3.0-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0)
+[![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
+[![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
+
+**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)
+
+</div>
+
+[![周末出游计划中的白桥照片、骑行路线 PDF 和猫咪贴纸](docs/screenshots/weekend.png)](https://jianliao-dev.github.io/jianliao-web/#/login)
+
+## 功能特性
+
+- **实时聊天**　私聊和群聊共用一个会话列表，重新打开后可以继续查看历史消息。
+- **分享内容**　发送照片、表情、贴纸和文件，点击聊天中的文件卡片即可下载。
+- **两个入口**　网页版和 Windows 桌面版连接同一服务。此仓库开放 Web 客户端和 Windows 启动程序的源码，服务端与管理后台单独维护。
 
 ## 演示账号
 
@@ -26,7 +43,7 @@
 
 ## Windows 桌面版
 
-[下载简聊桌面版 1.3.0 · Windows x64 便携包](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip)　·　[查看桌面源码和构建方法](desktop/windows/README.md)
+[下载简聊桌面版 1.3.0 · Windows x64 便携包](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.0/Jianliao-Desktop-1.3.0-win-x64.zip)　·　[发布说明与校验文件](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.0)　·　[桌面源码与构建方法](desktop/windows/README.md)
 
 将 ZIP **完整解压**，打开 `Jianliao` 文件夹中的 `Jianliao.exe`。桌面版使用 WebView2 在独立窗口加载在线体验站，需要联网。适用于 Windows 10 / 11 x64，需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。其他系统可使用[网页版](https://jianliao-dev.github.io/jianliao-web/#/login)。
 
@@ -35,6 +52,8 @@
 ```text
 5FF41733DAB500D39B0BF0473274013BF9F33BB658989E249190626B81E554C5
 ```
+
+[备用下载](https://jianliao-dev.github.io/jianliao-web/downloads/Jianliao-Desktop-1.3.0-win-x64.zip) 与 GitHub Release 使用相同的压缩包。
 
 ## 界面截图
 
@@ -98,12 +117,16 @@ npm run audit:responsive-layout
 
 浏览器测试会在本地临时端口启动静态站，检查登录表单、桌面主题、九种视口宽度和 API 请求目标。用 `AUDIT_URL` 指定已部署站点，设置 `REQUIRE_LIVE=1` 可要求配置接口可用。该测试不会提交登录凭证或发送消息。
 
-## 后续计划与致谢
+## 开发计划
 
-- 计划通过 [Model Context Protocol（MCP）](https://modelcontextprotocol.io/) 接入 AI 助手，例如在用户授权后整理群聊中的待办事项。当前版本尚未提供 MCP 服务。
-- iOS 和 Android 客户端计划后续开放。
-- AI 助手与即时通讯的交互设计参考了 [Agent WeChat](https://github.com/thisnick/agent-wechat)。感谢项目作者与贡献者。简聊是独立项目，与腾讯及微信官方无关联，不能使用微信账号登录。
+| 项目 | 状态 |
+| --- | --- |
+| Web 与 Windows x64 | 已开放源码，可连接在线体验站 |
+| [MCP](https://modelcontextprotocol.io/) 与 AI 助手 | 计划在用户授权后整理群聊待办，当前版本尚未提供 MCP 服务 |
+| iOS 与 Android | 计划后续开放 |
 
-## 许可
+## 致谢与许可
 
-项目自有代码采用 [MIT License](LICENSE)。第三方依赖和素材遵循各自许可。随应用分发的依赖声明见 [第三方声明](public/THIRD_PARTY_NOTICES.txt)。
+AI 助手与即时通讯的交互设计参考了 [Agent WeChat](https://github.com/thisnick/agent-wechat)。感谢项目作者与贡献者。简聊是独立项目，与腾讯及微信官方无关联，不能使用微信账号登录。
+
+项目自有代码采用 [MIT License](LICENSE)。第三方依赖和素材遵循各自许可，详见[第三方声明](public/THIRD_PARTY_NOTICES.txt)。
