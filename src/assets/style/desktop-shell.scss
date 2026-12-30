@@ -83,32 +83,12 @@ body.desktop-web .home-page {
       .resize-line { background: transparent; }
       .resize-handle:hover .resize-line, .resizing .resize-line { background: #cda492; }
     }
-    .desktop-heading {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      text-align: left;
-      .desktop-brand {
-        margin-left: auto;
-        color: var(--im-text-color-light);
-        font-size: 11px;
-        letter-spacing: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      h1 { flex: none; font-size: 20px; line-height: 28px; margin: 0; }
-    }
-    .setting-aside .desktop-heading { padding: 18px 16px 0; }
     > .resizable-aside > .header.header-menu-wrap {
       margin: 0;
-      padding: 18px 15px 10px;
+      padding: calc(14px + var(--window-bar-height, 25px)) 15px 14px;
       height: auto;
-      flex-wrap: wrap;
       gap: 8px;
       flex-shrink: 0;
-      .desktop-heading { flex: 0 0 100%; }
       .search-text { flex: 1; min-width: 0; }
       .el-input__inner {
         background: #edede8;
@@ -208,14 +188,8 @@ body.desktop-web .home-page {
         min-height: 0;
         > :is(.chat-page, .friend-page, .group-page, .setting-page) { height: 100%; }
       }
-      .desktop-heading {
-        .desktop-brand { display: none; }
-        h1 { font-size: 18px; }
-      }
       .resizable-aside > .header.header-menu-wrap {
-        flex-wrap: nowrap;
-        padding: 8px 12px 8px 16px;
-        .desktop-heading { flex: none; margin-right: 4px; }
+        padding: 8px 12px;
         .el-input__inner { height: 40px; font-size: 16px; }
         .add-btn { width: 40px; height: 40px; }
       }
@@ -274,18 +248,27 @@ body.desktop-web .home-page {
         .conversation-avatar { margin-right: 8px; }
         .chat-back-button, .btn-side { width: 44px; height: 44px; flex-basis: 44px; }
       }
-      .setting-aside .desktop-heading {
-        padding: 6px 12px 6px 16px;
-        justify-content: space-between;
-        .mobile-profile {
-          display: grid;
-          place-items: center;
-          width: 44px;
-          height: 44px;
-          border: 0;
-          padding: 0;
-          background: transparent;
+      .setting-aside .mobile-profile {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        span {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 16px;
+          font-weight: 600;
         }
+        i { color: var(--im-text-color-light); }
       }
       .setting-aside .nav-menu button.mobile-account {
         display: flex;

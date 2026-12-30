@@ -56,18 +56,24 @@ async function checkMobile(browser, base, device) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
   }
   const nav = name => tap('.menu a[href$="/home/' + name + '"]')
-  const checkToolbar = async name => {
+  const checkToolbar = async (name, mobile = true) => {
     const root = '.' + name + '-page .resizable-aside '
     const input = el(root + '.search-text input')
-    const title = await el(root + 'h1').boundingBox()
+    await input.waitFor()
+    // 切换屏宽时输入框会从 40px 过渡到 35px，等样式稳定后再测量。
+    await input.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)))
+    const panel = await el(root.trim()).boundingBox()
     const field = await input.boundingBox()
-    assert.equal(await el(root + '.desktop-brand').isVisible(), false)
-    assert(title.x + title.width < field.x && Math.abs(title.y + title.height / 2 - field.y - field.height / 2) < 2)
-    assert(field.width >= 150 && field.height >= 40)
+    assert.equal(await page.locator(root + ':is(h1,.desktop-heading,.desktop-brand)').count(), 0)
+    assert(await el(root + '[role=search]').getAttribute('aria-label'))
+    assert(field.x - panel.x <= 16 && field.y - panel.y <= 16)
+    const size = mobile ? 40 : 35
+    assert(field.width >= panel.width - (name === 'chat' ? 32 : 80) && field.height >= size,
+      JSON.stringify({ device, name, mobile, panel, field }))
     if (name !== 'chat') {
       const add = await el(root + '.add-btn').boundingBox()
-      assert(add.width >= 40 && add.height >= 40 && add.x >= field.x + field.width)
-      assert(add.x + add.width <= page.viewportSize().width && Math.abs(add.y - field.y) < 2)
+      assert(add.width >= size && add.height >= size && add.x >= field.x + field.width)
+      assert(add.x + add.width <= panel.x + panel.width && Math.abs(add.y - field.y) < 2)
     }
   }
   try {
@@ -126,7 +132,8 @@ async function checkMobile(browser, base, device) {
     await tap('.group-back')
     await nav('setting')
     await fits('.setting-page.is-single-column .mobile-account')
-    assert.equal(await el('.setting-aside .desktop-brand').isVisible(), false)
+    assert.equal(await page.locator('.setting-aside :is(h1,.desktop-heading,.desktop-brand)').count(), 0)
+    assert.equal(await el('.mobile-profile > span').innerText(), data['/user/self'].nickName)
     assert((await el('.mobile-profile').boundingBox()).height >= 44)
     await tap('.mobile-profile')
     await fits('.user-profile-dialog')
@@ -137,15 +144,22 @@ async function checkMobile(browser, base, device) {
     await fits('.chat-page .chat-item')
     await page.setViewportSize({width: 1280, height: 820})
     await fits('.chat-page[data-layout-mode=split] .chat-item')
-    await fits('.chat-page .desktop-brand')
-    const heading = await el('.chat-page .desktop-heading').boundingBox()
-    const desktopSearch = await el('.chat-page .search-text input').boundingBox()
-    assert(heading.height <= 32 && desktopSearch.y >= heading.y + heading.height)
+    await checkToolbar('chat', false)
+    for (const name of ['friend', 'group']) {
+      await nav(name)
+      await checkToolbar(name, false)
+    }
+    await nav('setting')
+    await fits('.setting-main .profile-card')
+    assert.equal(await el('.mobile-profile').isVisible(), false)
+    await nav('chat')
+    await fits('.chat-page[data-layout-mode=split] .chat-item')
     assert((await el('.navi-bar').boundingBox()).width < 100)
     await page.setViewportSize(devices[device].viewport)
     await fits('.chat-page.is-single-column .chat-back-button')
     await tap('.chat-back-button')
     await nav('setting')
+    await el('.setting-page.is-single-column').waitFor()
     if (await el('.settings-back').isVisible()) await tap('.settings-back')
     await tap('.mobile-account')
     await fits('.login-view.white-backgroup .submit-btn')

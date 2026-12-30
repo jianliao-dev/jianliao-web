@@ -1,15 +1,13 @@
 <template>
 	<el-container class="setting-page" :class="{ 'is-single-column': singleColumn }">
 		<el-aside v-show="!singleColumn || menuOpen" width="230px" class="setting-aside" :class="{ fullscreen: configStore.fullScreen }">
-			<div class="desktop-heading">
-				<h1>设置</h1>
-				<div class="desktop-brand">{{ appName }}</div>
-				<button type="button" class="mobile-profile" aria-label="个人信息" @click="$emit('profile')">
-					<head-image :size="40" :name="userStore.userInfo.nickName" :url="userStore.userInfo.headImageThumb"
-						radius="10px" :is-show-user-info="false" />
-				</button>
-			</div>
-			<div class="nav-menu">
+			<button type="button" class="mobile-profile" aria-label="个人信息" @click="$emit('profile')">
+				<head-image :size="40" :name="userStore.userInfo.nickName" :url="userStore.userInfo.headImageThumb"
+					radius="10px" :is-show-user-info="false" />
+				<span>{{ userStore.userInfo.nickName || userStore.userInfo.userName }}</span>
+				<i class="el-icon-arrow-right" aria-hidden="true"></i>
+			</button>
+			<div class="nav-menu" role="navigation" aria-label="设置">
 				<div
 					v-for="item in visibleMenuItems"
 					:key="item.component"
@@ -79,7 +77,6 @@ import BindPhone from '../components/setting/BindPhone.vue';
 import BindEmail from '../components/setting/BindEmail.vue';
 import RealnameAuth from '../components/setting/RealnameAuth.vue';
 import { createElementWidthObserver, resolveChatPageLayout } from '../utils/chatLayoutPolicy.mjs';
-import { resolveBasePageTitle } from '../utils/pageTitle.mjs';
 import '../assets/style/desktop-settings.scss';
 
 export default {
@@ -96,7 +93,6 @@ export default {
 	},
 	data() {
 		return {
-			appName: resolveBasePageTitle({ configuredTitle: process.env.VUE_APP_NAME }),
 			singleColumn: false,
 			menuOpen: true,
 			currentTab: 'personalInfo',

@@ -3,11 +3,7 @@
     :data-layout-width="chatPageWidth || ''" :data-layout-mode="isSingleColumn ? 'single' : 'split'">
     <resizable-aside v-show="showConversationList" :default-width="260" :min-width="200" :max-width="500"
       storage-key="chat-aside-width" :fill="isSingleColumn" :disabled="isSingleColumn">
-      <div class="header header-menu-wrap">
-        <div class="desktop-heading">
-          <h1>消息</h1>
-          <div class="desktop-brand">{{ appName }}</div>
-        </div>
+      <div class="header header-menu-wrap" role="search" aria-label="消息">
         <el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
           <i class="el-icon-search el-input__icon" slot="prefix"> </i>
         </el-input>
@@ -51,7 +47,6 @@ import ResizableAside from "../components/common/ResizableAside.vue";
 import VirtualScroller from "../components/common/VirtualScroller.vue";
 import { createElementWidthObserver, resolveChatPageLayout } from '../utils/chatLayoutPolicy.mjs';
 import { conversationFilters, filterConversations } from '../utils/conversationFilters.mjs';
-import { resolveBasePageTitle } from '../utils/pageTitle.mjs';
 import '../assets/style/desktop-chat.scss';
 export default {
   name: "chat",
@@ -65,7 +60,6 @@ export default {
   data() {
     return {
       searchText: "",
-      appName: resolveBasePageTitle({ configuredTitle: process.env.VUE_APP_NAME }),
       filters: conversationFilters,
       filterKey: 'all',
       messageContent: "",

@@ -2,11 +2,7 @@
 	<el-container class="friend-page" :class="{ 'is-single-column': singleColumn }">
 		<resizable-aside v-show="!singleColumn || !showDetail" :fill="singleColumn"
 			:default-width="260" :min-width="200" :max-width="500" storage-key="friend-aside-width">
-			<div class="header header-menu-wrap">
-				<div class="desktop-heading">
-					<h1>通讯录</h1>
-					<div class="desktop-brand">{{ appName }}</div>
-				</div>
+			<div class="header header-menu-wrap" role="search" aria-label="通讯录">
 				<el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
 					<i class="el-icon-search el-input__icon" slot="prefix"> </i>
 				</el-input>
@@ -136,7 +132,6 @@ import FriendItem from "../components/friend/FriendItem.vue";
 import HeadImage from "../components/common/HeadImage.vue";
 import ResizableAside from "../components/common/ResizableAside.vue";
 import { createElementWidthObserver, resolveChatPageLayout } from '../utils/chatLayoutPolicy.mjs';
-import { resolveBasePageTitle } from '../utils/pageTitle.mjs';
 import '../assets/style/desktop-contacts.scss';
 import { fetchUserDetail, getCachedUserDetail, primeUserDetail } from '../utils/userDetailCache';
 import {
@@ -185,7 +180,6 @@ export default {
 	},
 	data() {
 		return {
-			appName: resolveBasePageTitle({ configuredTitle: process.env.VUE_APP_NAME }),
 			singleColumn: false,
 			listOnly: false,
 			searchText: "",
