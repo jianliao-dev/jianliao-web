@@ -23,10 +23,15 @@ async function check(){
  const page=await context.newPage()
  const oauth=process.env.OAUTH_AUDIT==='1'
  const providers=['google','apple','microsoft','github']
+ let registrationOpen=true
  if(oauth){
    assert(!process.env.AUDIT_URL,'授权测试数据仅允许用于本地构建')
+   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
    const fixture=data=>r=>r.fulfill({json:{code:200,message:'成功',data},headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'}})
-   await page.route('https://api.jianliao.dev/system/config*',fixture({features:{},registration:{enabled:true,mode:['username']},saasMode:false}))
+   await page.route('https://api.jianliao.dev/system/config*',r=>fixture({
+     features:{inviteCodeRequired:true},registration:{enabled:registrationOpen,mode:['username']},
+     saasMode:false,saasDefaultCompanyCode:'demo'
+   })(r))
    await page.route('https://api.jianliao.dev/oauth/providers*',fixture(providers))
  }
  page.setDefaultTimeout(45000)
@@ -88,26 +93,56 @@ async function check(){
    await page.setViewportSize({width:1100,height:900})
    await page.screenshot({path:path.join(require('os').tmpdir(),'jl072-login.png')})
    let current
+   const destinations=['accounts.google.com/o/oauth2/v2/auth','appleid.apple.com/auth/authorize',
+     'login.microsoftonline.com/common/oauth2/v2.0/authorize','github.com/login/oauth/authorize']
    const reply=(r,data)=>r.fulfill({json:{code:200,message:'成功',data},headers:{
      'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}})
    await page.route('https://api.jianliao.dev/oauth/resolve*',r=>reply(r,{bound:false,provider:current}))
    await page.route('https://api.jianliao.dev/oauth/start*',r=>{
      if(r.request().method()==='POST')current=r.request().postDataJSON().provider
-     return reply(r,{url:'https://github.com/login/oauth/authorize?response_type=code&state='+'a'.repeat(43)+'&redirect_uri=https://api.jianliao.dev/oauth/callback/github'})
+     return reply(r,{url:'https://'+destinations[providers.indexOf(current)]+'?response_type=code&state='+'a'.repeat(43)+'&redirect_uri=https://api.jianliao.dev/oauth/callback/'+current})
    })
-   await page.route('https://github.com/**',r=>r.fulfill({contentType:'text/html',body:'<title>test</title>'}))
-   await quick.nth(3).click()
-   await page.waitForURL(url=>url.origin==='https://github.com'&&url.pathname==='/login/oauth/authorize',{timeout:8000})
-   assert.equal(current,'github')
-   await page.goto(base+'#/login?oauth='+'b'.repeat(43))
-   await page.getByText('绑定并登录',{exact:true}).waitFor({timeout:8000})
-   assert.equal(await choices.count(),0)
-   assert(!page.url().includes('oauth='))
-   await page.getByRole('button',{name:'注册新账号'}).click()
-   await page.getByText('注册并绑定',{exact:true}).waitFor({timeout:8000})
+   await page.route(url=>destinations.includes(url.host+url.pathname),r=>r.fulfill({contentType:'text/html',body:'<title>test</title>'}))
+   const action=name=>page.getByRole('button',{name,exact:true})
+   const create=action('创建新账号'),bind=action('绑定已有账号')
+   for(const [idx,width] of [320,390,760,1100,390].entries()){
+     registrationOpen=idx<4
+     const i=idx%4
+     await page.setViewportSize({width,height:740})
+     await quick.nth(i).click()
+     await page.waitForURL(url=>url.host+url.pathname===destinations[i],{timeout:8000})
+     assert.equal(current,providers[i])
+     await page.goto(base+'#/login?oauth='+'b'.repeat(43))
+     await bind.waitFor({timeout:8000})
+     assert.equal(await choices.count(),0)
+     assert.equal(await form.locator('input[type=password]').count(),0)
+     assert.equal(await create.count(),registrationOpen?1:0)
+     assert(!page.url().includes('oauth='))
+     for(const pathButton of await form.locator('.oauth-path').all()){
+       const box=await pathButton.boundingBox()
+       assert(box&&box.x>=0&&box.x+box.width<=width+1&&box.height>=44)
+     }
+     if(i===1)await page.screenshot({path:path.join(require('os').tmpdir(),'jl072-choice.png')})
+     await bind.click()
+     await action('绑定并登录').waitFor({timeout:8000})
+     await form.locator('input[type=password]').fill('temporary')
+     await action('返回选择').click()
+     await bind.click()
+     assert.equal(await form.locator('input[type=password]').inputValue(),'')
+     await action('返回选择').click()
+     if(registrationOpen){
+       await create.click()
+       await action('创建并登录').waitFor({timeout:8000})
+       await page.getByPlaceholder('邀请码').waitFor({timeout:8000})
+       await page.getByRole('link',{name:'返回选择'}).click()
+       await bind.waitFor({timeout:8000})
+     }
+     await action('返回登录').click()
+     await quick.first().waitFor({timeout:8000})
+   }
    assert(!api.includes('/register') && !api.includes('/login'))
    assert.deepEqual(errors,[])
-   console.log('PASS four buttons, start, callback, binding and registration screens with local fixtures')
+   console.log('PASS four providers, first authorization, registration policy, account choice, back and cancel in isolated demo')
  }
  const unavailable=await page.locator('.connection-status').isVisible()
  console.log('PASS login layout, 9 widths, pinned API. Config failure visible:',unavailable)

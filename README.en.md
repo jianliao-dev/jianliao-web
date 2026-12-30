@@ -102,7 +102,7 @@ When [reporting an issue](https://github.com/jianliao-dev/jianliao-web/issues), 
 
 ### Browser sign-in
 
-The login page lists Google, Apple, Microsoft and GitHub only when enabled on the server. On first use, verify and link an existing account or create an independent account under the server's registration rules. Shared demo accounts cannot be linked. The Windows embedded client keeps its existing sign-in options.
+The login page lists Google, Apple, Microsoft and GitHub only when enabled on the server. After your first authorization, choose **Create a new account** to register under the server’s rules or **Link an existing account** to verify your Jianliao username and password. The same identity signs you in directly next time. If registration is closed, only linking is available. Shared demo accounts cannot be linked. The Windows embedded client keeps its existing sign-in options.
 
 Register `https://api.jianliao.dev/oauth/callback/{provider}` with each provider, using `google`, `apple`, `microsoft` or `github`. Keep credentials on the server. For self-hosting, update the callback, return site and client URL validation together.
 

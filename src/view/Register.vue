@@ -8,7 +8,7 @@
         <div class="title">
           <div>{{ modeNameMap[dataForm.mode] }}</div>
         </div>
-        <p v-if="pending" class="oauth-hint">注册后将绑定 {{ providerName }}，并使用新账号登录。</p>
+        <p v-if="pending" class="oauth-hint">创建后将自动登录，下次可直接用 {{ providerName }} 登录。</p>
         <el-form-item v-if="inviteCodeRequired" prop="inviteCode">
           <el-input v-model="dataForm.inviteCode" placeholder="邀请码" prefix-icon="el-icon-key" maxlength="50"></el-input>
         </el-form-item>
@@ -50,10 +50,11 @@
           </el-input>
         </el-form-item>
         <el-form-item>
-          <el-button class="submit-btn" type="primary" :loading="saving" @click="submitForm()">{{ pending ? "注册并绑定" : "注册" }}</el-button>
+          <el-button class="submit-btn" type="primary" :loading="saving" @click="submitForm()">{{ pending ? "创建并登录" : "注册" }}</el-button>
         </el-form-item>
         <div class="to-login">
-          <router-link to="/login">已有账号？去登录</router-link>
+          <router-link v-if="pending && !saving" to="/login?resumeOAuth=1" replace>返回选择</router-link>
+          <router-link v-else-if="!pending" to="/login">已有账号？去登录</router-link>
         </div>
       </el-form>
       <el-divider class="custom-divider">其他注册方式</el-divider>
@@ -153,7 +154,7 @@ export default {
             if (this._isDestroyed) return
             if (this.pending) {
               savePending(sessionStorage, this.pending.provider, this.pending.proof.secret, result.ticket)
-              this.$router.replace({ path: '/login', query: { oauth: result.ticket } })
+              this.$router.replace('/login?resumeOAuth=1')
             }
             this.$message.success("注册成功！");
             localStorage.removeItem('inviteCode');

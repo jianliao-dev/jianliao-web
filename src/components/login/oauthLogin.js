@@ -3,9 +3,12 @@ import { authorizationUrl, browserSecret, loginOptions, pendingKey, readPending,
 
 export default {
   data() {
-    return { oauthOptions: [], oauthPending: null, oauthBusy: false, oauthUnavailable: false }
+    return { oauthOptions: [], oauthPending: null, oauthStep: 'idle', oauthBusy: false, oauthUnavailable: false }
   },
   computed: {
+    showAccountForm() {
+      return this.oauthStep === 'idle' || this.oauthStep === 'bind'
+    },
     oauthName() {
       return this.oauthPending ? loginOptions([this.oauthPending.provider])[0].name : ''
     },
@@ -17,10 +20,25 @@ export default {
     this.oauthAbort?.abort()
   },
   methods: {
+    selectOAuthStep(step) {
+      if (!this.oauthPending || this.oauthBusy || this.loading) return
+      this.loginForm.userName = ''
+      this.loginForm.password = ''
+      this.oauthStep = step
+      this.$nextTick(() => {
+        if (step === 'bind') this.$refs.accountInput?.focus()
+        else this.$refs.oauthTitle?.focus()
+      })
+    },
     cancelOAuth() {
       sessionStorage.removeItem(pendingKey)
       this.oauthPending = null
+      this.oauthStep = 'idle'
+      this.loginForm.userName = ''
       this.loginForm.password = ''
+      if (!this._isDestroyed && this.$route.path === '/login' && this.$route.query.resumeOAuth === '1') {
+        this.$router.replace('/login')
+      }
     },
     async startOAuth(provider) {
       if (this.oauthBusy || this.loading || this.configStore.configLoadFailed) return
@@ -46,14 +64,15 @@ export default {
         signal: this.oauthAbort.signal }).then(list => {
         if (!this._isDestroyed) this.oauthOptions = loginOptions(list)
       }).catch(() => { this.oauthUnavailable = true })
-      if (ticket === undefined) {
+      const resume = this.$route.query.resumeOAuth === '1'
+      if (ticket === undefined && !resume) {
         sessionStorage.removeItem(pendingKey)
         return false
       }
       this.loading = true
       try {
-        await this.$router.replace('/login')
-        const pending = readPending(sessionStorage, ticket)
+        const pending = readPending(sessionStorage, ticket === undefined ? null : ticket)
+        if (ticket !== undefined) await this.$router.replace('/login?resumeOAuth=1')
         if (!pending || ticket === 'failed') throw new Error()
         const info = await this.$http({ url: '/oauth/resolve', method: 'post', data: pending.proof,
           signal: this.oauthAbort.signal })
@@ -62,8 +81,16 @@ export default {
         this.loginForm.userName = ''
         this.loginForm.password = ''
         this.oauthPending = pending
-        savePending(sessionStorage, pending.provider, pending.proof.secret, ticket)
-        if (info.bound) await this.finishOAuth(false)
+        if (info.bound) {
+          this.oauthStep = 'signing'
+          await this.finishOAuth(false)
+        } else {
+          if (ticket !== undefined) {
+            savePending(sessionStorage, pending.provider, pending.proof.secret, ticket)
+          }
+          this.oauthStep = 'choice'
+          this.$nextTick(() => this.$refs.oauthTitle?.focus())
+        }
       } catch {
         this.cancelOAuth()
         if (!this._isDestroyed) this.$message.error('授权已取消或失效，请重新登录')
@@ -73,7 +100,8 @@ export default {
       return true
     },
     async finishOAuth(bind) {
-      if (this.oauthBusy || !this.oauthPending || this.configStore.configLoadFailed) return
+      if (this.oauthBusy || !this.oauthPending || this.configStore.configLoadFailed
+        || this.oauthStep !== (bind ? 'bind' : 'signing')) return
       this.loading = this.oauthBusy = true
       const payload = {
         proof: this.oauthPending.proof, bind,
@@ -90,7 +118,7 @@ export default {
             data: payload, signal: this.oauthAbort.signal })
           if (this._isDestroyed) return
           if (result.session?.accessToken && result.session?.refreshToken) {
-            this.cancelOAuth()
+            sessionStorage.removeItem(pendingKey)
             await this.completeLogin(result.session, false, true)
             return
           }

@@ -20,12 +20,28 @@
 					暂时无法连接服务器，请检查网络后重试。
 					<button type="button" :disabled="retrying" @click="retryConnection">{{ retrying ? '连接中…' : '重新连接' }}</button>
 				</div>
-				<section v-if="oauthPending" class="oauth-bind">
-					<strong>已通过 {{ oauthName }} 验证</strong>
-					<p>输入已有简聊账号和密码，绑定后就能快捷登录。</p>
-					<button v-if="allowOAuthRegistration" type="button" @keyup.enter.stop @click="$router.push('/register?oauth=1')">注册新账号</button>
-					<button type="button" @keyup.enter.stop @click="cancelOAuth">取消绑定</button>
+				<section v-if="oauthStep === 'choice'" class="oauth-choice" aria-labelledby="oauth-title" @keyup.enter.stop>
+					<h2 id="oauth-title" ref="oauthTitle" tabindex="-1">已通过 {{ oauthName }} 验证</h2>
+					<p>首次使用，请选择简聊账号。下次可直接用 {{ oauthName }} 登录。</p>
+					<button v-if="allowOAuthRegistration" type="button" aria-label="创建新账号" class="oauth-path"
+						@click="$router.push('/register?oauth=1')">
+						<i class="el-icon-plus" aria-hidden="true"></i>
+						<span>创建新账号<small>{{ configStore.features.inviteCodeRequired ? '使用邀请码注册简聊' : '首次使用简聊，从这里开始' }}</small></span>
+						<i class="el-icon-arrow-right" aria-hidden="true"></i>
+					</button>
+					<p v-else>当前服务器暂未开放注册。</p>
+					<button type="button" aria-label="绑定已有账号" class="oauth-path" @click="selectOAuthStep('bind')">
+						<i class="el-icon-link" aria-hidden="true"></i>
+						<span>绑定已有账号<small>继续使用原来的简聊账号</small></span>
+						<i class="el-icon-arrow-right" aria-hidden="true"></i>
+					</button>
+					<button type="button" class="oauth-back" @click="cancelOAuth">返回登录</button>
 				</section>
+				<section v-else-if="oauthStep === 'bind'" class="oauth-choice">
+					<h2>绑定已有账号</h2>
+					<p>请输入简聊账号和密码，验证后即可用 {{ oauthName }} 登录。</p>
+				</section>
+				<div v-else-if="oauthStep === 'signing'" role="status">正在使用 {{ oauthName }} 登录…</div>
 				<section v-else class="experience" aria-labelledby="experience-title">
 					<h2 id="experience-title">一键体验</h2>
 					<div class="experience-choices">
@@ -41,7 +57,7 @@
 				<el-form-item prop="terminal" v-show="false">
 					<el-input type="terminal" v-model="loginForm.terminal"></el-input>
 				</el-form-item>
-				<el-form-item prop="userName">
+				<el-form-item v-if="showAccountForm" prop="userName">
 					<el-autocomplete
 						ref="accountInput"
 						class="account-input"
@@ -67,7 +83,7 @@
 						</template>
 					</el-autocomplete>
 				</el-form-item>
-				<el-form-item prop="password">
+				<el-form-item v-if="showAccountForm" prop="password">
 					<el-input type="password" name="password" autocomplete="current-password" v-model="loginForm.password" placeholder="密码" prefix-icon="el-icon-lock"></el-input>
 				</el-form-item>
 				<el-form-item v-if="!oauthPending" class="login-options-item">
@@ -78,13 +94,14 @@
 						<!-- <router-link v-if="containsPhoneMode || containsEmailMode" class="forgot-pwd" to="/password/reset">忘记密码？</router-link> -->
 					</div>
 				</el-form-item>
-				<div v-if="credentialCapability.checked && credentialCapabilityHint" class="login-credential-hint" role="status">
+				<div v-if="!oauthPending && credentialCapability.checked && credentialCapabilityHint" class="login-credential-hint" role="status">
 					{{ credentialCapabilityHint }}
 				</div>
-				<div v-if="configStore.features.loginLocationVerificationEnabled" class="login-location-notice">
+				<div v-if="showAccountForm && configStore.features.loginLocationVerificationEnabled" class="login-location-notice">
 					登录时将请求当前位置，用于登录安全校验；Windows 客户端会同时校验脱敏 Wi-Fi 指纹。
 				</div>
-				<el-button class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">{{ oauthPending ? '绑定并登录' : '登录' }}</el-button>
+				<el-button v-if="showAccountForm" class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">{{ oauthPending ? '绑定并登录' : '登录' }}</el-button>
+				<button v-if="oauthStep === 'bind'" type="button" class="oauth-back" @keyup.enter.stop @click="selectOAuthStep('choice')">返回选择</button>
 				<OAuthOptions v-if="!oauthPending && !configStore.configLoadFailed" :options="oauthOptions" :busy="oauthBusy || loading" @start="startOAuth" />
 				<p v-if="oauthUnavailable" class="login-credential-hint" role="status">快捷登录暂不可用</p>
 				<div v-if="!oauthPending && configStore.saasMode" class="switch-server" @click="goSwitchServer">
@@ -219,7 +236,7 @@ export default {
 			};
 		},
 		submitForm(options = {}) {
-			if (this.loading || this.configStore.configLoadFailed) return;
+			if (!this.showAccountForm || this.loading || this.configStore.configLoadFailed) return;
 			const automatic = !!(options && options.automatic);
 			this.$refs.loginForm.validate((valid) => {
 				if (valid) {
@@ -620,10 +637,41 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.oauth-bind {
-	margin-bottom: 18px;
-	p { font-size: 13px; line-height: 1.6; margin: 8px 0; }
-	button { color: var(--im-color-primary); background: none; border: 0; padding: 6px 16px 6px 0; cursor: pointer; }
+.oauth-choice {
+	text-align: center;
+	h2 { margin: 0; font-size: 17px; line-height: 24px; outline: none; }
+	p { margin: 8px 0 18px; font-size: 13px; line-height: 1.65; color: var(--im-text-color-light); }
+}
+.oauth-path {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	gap: 12px;
+	margin-top: 10px;
+	padding: 14px 12px;
+	background: var(--auth-fill, #f8f9fb);
+	color: var(--im-text-color);
+	border: 1px solid var(--auth-line, #e4e7ef);
+	border-radius: 12px;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	&:hover, &:focus-visible { border-color: var(--im-color-primary); }
+	i:first-child { padding: 9px; font-size: 19px; border-radius: 50%; background: var(--auth-peach, #e9f0ff); color: var(--im-color-primary); }
+	i:last-child { margin-left: auto; color: var(--im-text-color-light); }
+	small { display: block; margin-top: 4px; line-height: 1.5; color: var(--im-text-color-light); font-size: 12px; font-weight: 400; }
+}
+.oauth-back {
+	display: block;
+	margin: 10px auto 0;
+	min-height: 44px;
+	background: transparent;
+	color: var(--im-color-primary);
+	border: 0;
+	cursor: pointer;
+	font-size: 14px;
 }
 .experience {
 	margin-bottom: 20px;
