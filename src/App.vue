@@ -68,8 +68,8 @@ export default {
     }
 
     // 全局消息和部分弹窗由 Element UI 直接挂载到 body。
-    document.body.classList.toggle('desktop-overlays', configStore.desktopMode);
-    document.body.classList.toggle('desktop-web', configStore.desktopMode && !configStore.electronMode);
+    document.body.classList.add('desktop-overlays');
+    document.body.classList.toggle('desktop-web', !configStore.electronMode);
 
     // 监听路由变化，通知主进程调整窗口大小
 

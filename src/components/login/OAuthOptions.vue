@@ -45,7 +45,7 @@ export default {
     background: white; border: 1px solid #d6d6d4; border-radius: 9px;
     color: #202124; font-size: 14px; font-weight: 500; cursor: pointer; min-height: 44px;
     &:focus-visible, &:hover { border-color: var(--im-color-primary); background: #f9f9f7; }
-    &:only-child { grid-column: 1 / -1; }
+    &:last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
   svg { width: 18px; height: 18px; }
 }

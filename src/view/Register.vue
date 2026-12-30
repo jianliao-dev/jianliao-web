@@ -1,5 +1,5 @@
 <template>
-  <el-container class="register" :class="configStore.desktopMode ? 'white-backgroup' : ''">
+  <el-container class="register white-backgroup">
     <div class="decoration decoration-1"></div>
     <div class="decoration decoration-2"></div>
     <div class="decoration decoration-3"></div>

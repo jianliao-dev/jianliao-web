@@ -1,9 +1,13 @@
 <template>
 	<el-container class="setting-page" :class="{ 'is-single-column': singleColumn }">
 		<el-aside v-show="!singleColumn || menuOpen" width="230px" class="setting-aside" :class="{ fullscreen: configStore.fullScreen }">
-			<div v-if="configStore.desktopMode" class="desktop-heading">
+			<div class="desktop-heading">
 				<div class="desktop-brand">{{ appName }}</div>
 				<h1>设置</h1>
+				<button type="button" class="mobile-profile" aria-label="个人信息" @click="$emit('profile')">
+					<head-image :size="40" :name="userStore.userInfo.nickName" :url="userStore.userInfo.headImageThumb"
+						radius="10px" :is-show-user-info="false" />
+				</button>
 			</div>
 			<div class="nav-menu">
 				<div
@@ -20,16 +24,19 @@
 					<i :class="item.icon"></i>
 					<span>{{ item.label }}</span>
 				</div>
+				<button class="mobile-account nav-item" type="button" @click="$emit('logout')">
+					<i class="icon iconfont icon-exit" aria-hidden="true"></i>退出
+				</button>
 			</div>
 		</el-aside>
 
 		<el-container v-show="!singleColumn || !menuOpen" class="setting-main">
-			<div v-if="configStore.desktopMode" class="header">
+			<div class="header">
 				<button v-if="singleColumn" class="settings-back el-icon-arrow-left" type="button"
 					aria-label="返回设置菜单" @click="menuOpen = true"></button>
 				{{ currentLabel }}
 			</div>
-			<div class="content-wrapper" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<div class="content-wrapper header-menu-wrap">
 				<div v-show="currentTab === 'personalInfo'" class="tab-content">
 					<personal-info ref="personalInfo" @switch-tab="onSwitchTab"></personal-info>
 				</div>
@@ -63,6 +70,7 @@
 </template>
 
 <script>
+import HeadImage from '../components/common/HeadImage.vue';
 import ModifyPassword from '../components/setting/ModifyPassword.vue';
 import ModifyUserName from '../components/setting/ModifyUserName.vue';
 import PersonalInfo from '../components/setting/PersonalInfo.vue';
@@ -77,6 +85,7 @@ import '../assets/style/desktop-settings.scss';
 export default {
 	name: "SettingPage",
 	components: {
+		HeadImage,
 		PersonalInfo,
 		UserConfig,
 		BindPhone,
@@ -89,7 +98,7 @@ export default {
 		return {
 			appName: resolveBasePageTitle({ configuredTitle: process.env.VUE_APP_NAME }),
 			singleColumn: false,
-			menuOpen: false,
+			menuOpen: true,
 			currentTab: 'personalInfo',
 			menuItems: [
 				{
@@ -139,12 +148,10 @@ export default {
 		}
 	},
 	mounted() {
-		if (this.configStore.desktopMode) {
-			this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
-				this.singleColumn = resolveChatPageLayout(width).singleColumn;
-				if (!this.singleColumn) this.menuOpen = false;
-			});
-		}
+		this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
+			this.singleColumn = resolveChatPageLayout(width).singleColumn;
+			if (!this.singleColumn) this.menuOpen = false;
+		});
 		this.init();
 		this.$eventBus.$on('switchToPersonalInfo', this.onSwitchToPersonalInfo);
 	},
@@ -156,6 +163,7 @@ export default {
 			const tab = this.$route.query.tab;
 			const matched = this.menuItems.find((item) => item.component === tab);
 			if (matched) {
+				this.menuOpen = false;
 				this.currentTab = matched.component;
 			}
 			this.$nextTick(() => this.onClickTab());

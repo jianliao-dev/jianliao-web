@@ -1,7 +1,7 @@
 <template>
 	<div class="chat-system-box">
 		<el-container>
-			<el-header height="50px" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<el-header height="50px" class="header-menu-wrap">
 				<button v-if="showBack" type="button" class="chat-back-button" title="返回会话列表"
 					aria-label="返回会话列表" @click="$emit('back')">
 					<i class="el-icon-arrow-left" aria-hidden="true"></i>

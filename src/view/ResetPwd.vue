@@ -1,5 +1,5 @@
 <template>
-  <div class="reset-pwd" :class="{ 'white-backgroup': configStore.desktopMode }">
+  <div class="reset-pwd white-backgroup">
     <div class="reset-wizard">
       <div class="header">
         <h2>密码重置向导</h2>

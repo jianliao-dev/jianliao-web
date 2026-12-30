@@ -2,11 +2,11 @@
 	<el-container class="friend-page" :class="{ 'is-single-column': singleColumn }">
 		<resizable-aside v-show="!singleColumn || !showDetail" :fill="singleColumn"
 			:default-width="260" :min-width="200" :max-width="500" storage-key="friend-aside-width">
-			<div v-if="configStore.desktopMode" class="desktop-heading">
+			<div class="desktop-heading">
 				<div class="desktop-brand">{{ appName }}</div>
 				<h1>通讯录</h1>
 			</div>
-			<div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<div class="header header-menu-wrap">
 				<el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
 					<i class="el-icon-search el-input__icon" slot="prefix"> </i>
 				</el-input>
@@ -16,22 +16,19 @@
 			<el-scrollbar class="friend-items">
 				<div class="top-item" :class="showFriendReuqest ? 'active' : ''" @click="onClickNewFriend">
 					<div class="top-item-avatar">
-						<div v-if="configStore.desktopMode" class="request-icon">
+						<div class="request-icon">
 							<i class="el-icon-user-solid" aria-hidden="true"></i>
 							<i class="el-icon-plus" aria-hidden="true"></i>
 							<div v-show="recvCount" class="unread-text">{{ recvCount }}</div>
 						</div>
-						<head-image v-else :size="42" :url="require('@/assets/image/new_friend.png')">
-							<div v-show="recvCount" class="unread-text">{{ recvCount }}</div>
-						</head-image>
 					</div>
 					<div class="top-item-info">
 						<div class="top-item-name">新的朋友</div>
 					</div>
-					<i v-if="configStore.desktopMode" class="el-icon-arrow-right" aria-hidden="true"></i>
+					<i class="el-icon-arrow-right" aria-hidden="true"></i>
 				</div>
 				<div class="divider"></div>
-				<div v-if="configStore.desktopMode && searchText.trim() && !friendGroups.length" class="contact-empty" role="status">
+				<div v-if="searchText.trim() && !friendGroups.length" class="contact-empty" role="status">
 					没有匹配的好友
 				</div>
 				<div v-for="(group, index) in friendGroups" :key="`friend-group-${group.letter}`">
@@ -51,12 +48,12 @@
 				</div>
 			</el-scrollbar>
 		</resizable-aside>
-		<div v-if="configStore.desktopMode && !singleColumn && !showDetail" class="contact-placeholder">
+		<div v-if="!singleColumn && !showDetail" class="contact-placeholder">
 			<i class="el-icon-postcard" aria-hidden="true"></i>
 			<span>选择好友查看资料</span>
 		</div>
 		<el-container v-if="showFriendReuqest" v-show="showDetail" class="container">
-			<div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<div class="header header-menu-wrap">
 				<button v-if="singleColumn" type="button" class="contact-back el-icon-arrow-left"
 					aria-label="返回通讯录" @click="listOnly = true"></button>
 				新的朋友
@@ -64,7 +61,7 @@
 			<friend-request class="request-box"></friend-request>
 		</el-container>
 		<el-container v-else class="container" v-show="showDetail">
-			<div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<div class="header header-menu-wrap">
 				<button v-if="singleColumn" type="button" class="contact-back el-icon-arrow-left"
 					aria-label="返回通讯录" @click="listOnly = true"></button>
 				<div class="nick-name">{{ userInfo.nickName }}</div>
@@ -73,10 +70,10 @@
 				<div class="info-card">
 					<div class="avatar-section">
 						<head-image
-							:size="configStore.desktopMode ? 76 : 120"
+							:size="76"
 							:name="userInfo.nickName"
 							:url="userInfo.headImage"
-							:radius="configStore.desktopMode ? '16px' : '50%'"
+							radius="16px"
 							@click.native="showFullImage()">
 						</head-image>
 					</div>
@@ -223,12 +220,10 @@ export default {
 		}
 	},
 	mounted() {
-		if (this.configStore.desktopMode) {
-			this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
-				this.singleColumn = resolveChatPageLayout(width).singleColumn;
-				if (!this.singleColumn) this.listOnly = false;
-			});
-		}
+		this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
+			this.singleColumn = resolveChatPageLayout(width).singleColumn;
+			if (!this.singleColumn) this.listOnly = false;
+		});
 		this.$eventBus.$on('privateAccountStateChanged', this.handlePrivateAccountStateChanged);
 		this.syncRouteSelection();
 	},

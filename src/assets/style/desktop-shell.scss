@@ -184,3 +184,104 @@ body.desktop-web .home-page {
     }
   }
 }
+
+// 小屏仍用同一导航和会话组件，底栏占用正常布局空间，避免覆盖最后一行。
+.home-page .app-container.desktop-settings .setting-aside {
+  .mobile-profile, .nav-menu button.mobile-account { display: none; }
+}
+@media (max-width: 720px) {
+  body.desktop-web .home-page {
+    height: 100vh;
+    height: 100dvh;
+    .app-container.desktop-shell {
+      height: 100%;
+      flex-direction: column-reverse;
+      padding-top: env(safe-area-inset-top);
+      > .content-box {
+        min-height: 0;
+        > :is(.chat-page, .friend-page, .group-page, .setting-page) { height: 100%; }
+      }
+      .desktop-heading { padding-top: 14px; }
+      .navi-bar {
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+        .navi-bar-box { height: auto; display: block; overflow: visible; }
+        .avater, .bottom { display: none; }
+        .menu {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          margin: 0;
+          gap: 4px;
+          .link {
+            align-items: center;
+            flex-direction: column;
+            min-height: 52px;
+            border-radius: 10px;
+            color: #cdcdce;
+            &::after { content: attr(aria-label); font-size: 11px; line-height: 16px; }
+            &.router-link-active { background: #343538; color: white; }
+            &:focus-visible { outline: 2px solid white; }
+            .menu-item, .menu-item:hover {
+              height: 30px;
+              color: inherit;
+              margin: 0;
+              box-shadow: none;
+              transform: none;
+              background: none;
+              .icon { font-size: 22px; }
+              .unread-text { top: -2px; }
+            }
+          }
+        }
+      }
+      &:has(.chat-page.conversation-open) {
+        padding-bottom: env(safe-area-inset-bottom);
+        > .navi-bar { display: none; }
+      }
+      .chat-page .conversation-filters button { min-height: 36px; }
+      .chat-conversation-box .content-box .im-chat-footer {
+        .chat-tool-bar {
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          > div, > i { flex: 0 0 35px; min-height: 40px; }
+        }
+        .send-content-area .send-btn-area .el-button { min-height: 40px; padding-inline: 12px; }
+        .send-content-area .edit-container { font-size: 16px; }
+      }
+      .chat-conversation-box .el-header {
+        padding-inline: 6px;
+        .conversation-avatar { margin-right: 8px; }
+        .chat-back-button, .btn-side { width: 44px; height: 44px; flex-basis: 44px; }
+      }
+      .setting-aside .desktop-heading {
+        position: relative;
+        padding-right: 72px;
+        .mobile-profile {
+          display: grid;
+          place-items: center;
+          position: absolute;
+          right: 14px;
+          bottom: 0;
+          width: 44px;
+          height: 44px;
+          border: 0;
+          padding: 0;
+          background: transparent;
+        }
+      }
+      .setting-aside .nav-menu button.mobile-account {
+        display: flex;
+        width: 100%;
+        background: none;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--chat-accent);
+      }
+      .setting-page .settings-back, .friend-page .contact-back, .group-page .group-back {
+        width: 44px;
+        height: 44px;
+      }
+    }
+  }
+}

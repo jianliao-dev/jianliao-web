@@ -5,7 +5,7 @@ import { isDesktopBrowser } from '../src/utils/desktopExperience.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('电脑浏览器按设备识别，窄窗口和触屏笔记本也保留桌面布局', () => {
+test('电脑浏览器按设备识别，窄窗口和触屏笔记本仍支持会话补缺', () => {
   for (const browser of [
     { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131', maxTouchPoints: 10, userAgentData: { mobile: false } },
     { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/127' },
@@ -15,7 +15,7 @@ test('电脑浏览器按设备识别，窄窗口和触屏笔记本也保留桌�
   }
 });
 
-test('手机、平板和桌面模式 iPad 不启用电脑端样式及会话补缺', () => {
+test('手机、平板和桌面模式 iPad 不启用电脑端会话补缺', () => {
   for (const browser of [
     null, {}, { userAgent: 'Mozilla/5.0', userAgentData: { mobile: true } },
     { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS) Mobile/15E148' },
@@ -27,11 +27,11 @@ test('手机、平板和桌面模式 iPad 不启用电脑端样式及会话补�
   }
 });
 
-test('电脑网页和 Electron 共用界面、补缺和恢复期间的移除保护', () => {
+test('网页共用界面，电脑端保留会话补缺和恢复期间的移除保护', () => {
   assert.match(read('src/store/configStore.js'), /desktopMode: state => state\.electronMode \|\| isDesktopBrowser/);
-  assert.match(read('src/App.vue'), /toggle\('desktop-overlays', configStore\.desktopMode\)/);
+  assert.match(read('src/App.vue'), /add\('desktop-overlays'\)/);
   for (const page of ['Login', 'Register', 'ResetPwd', 'ServerId', 'Chat', 'Friend', 'Group', 'Setting']) {
-    assert.match(read('src/view/' + page + '.vue'), /configStore\.desktopMode/);
+    assert.doesNotMatch(read('src/view/' + page + '.vue'), /configStore\.desktopMode/);
   }
   assert.match(read('src/view/Home.vue'), /restoreDesktopConversations\(\) \{\s*if \(!this\.configStore\.desktopMode/);
   assert.match(read('src/store/chatStore.js'), /useConfigStore\(\)\.desktopMode && !this\.desktopRecovered/);

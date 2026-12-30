@@ -1,5 +1,5 @@
 <template>
-  <div class="server-id-view" :class="configStore.desktopMode ? 'white-backgroup' : ''">
+  <div class="server-id-view white-backgroup">
     <div class="decoration decoration-1"></div>
     <div class="decoration decoration-2"></div>
     <div class="decoration decoration-3"></div>

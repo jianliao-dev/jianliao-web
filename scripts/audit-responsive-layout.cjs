@@ -20,6 +20,14 @@ async function check(){
  const context=await browser.newContext({viewport:{width:1366,height:860}})
  const errors=[],remote=[],api=[]
  try {
+ if(!process.env.AUDIT_URL){
+   const checkMobile=require('./check-mobile-layout.cjs')
+   if(process.env.WEBKIT_AUDIT==='1'){
+     const webkit=await require('playwright-core').webkit.launch()
+     try { await checkMobile(webkit,base,'iPhone 15') } finally { await webkit.close() }
+   }
+   for(const device of ['iPhone SE','Pixel 7'])await checkMobile(browser,base,device)
+ }
  const page=await context.newPage()
  const oauth=process.env.OAUTH_AUDIT==='1'
  const providers=['google','apple','microsoft','github']

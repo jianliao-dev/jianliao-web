@@ -1,25 +1,25 @@
 <template>
-  <el-container ref="chatPageRoot" class="chat-page" :class="{ 'is-single-column': isSingleColumn }"
+  <el-container ref="chatPageRoot" class="chat-page" :class="{ 'is-single-column': isSingleColumn, 'conversation-open': showConversationPane }"
     :data-layout-width="chatPageWidth || ''" :data-layout-mode="isSingleColumn ? 'single' : 'split'">
     <resizable-aside v-show="showConversationList" :default-width="260" :min-width="200" :max-width="500"
       storage-key="chat-aside-width" :fill="isSingleColumn" :disabled="isSingleColumn">
-      <div v-if="configStore.desktopMode" class="desktop-heading">
+      <div class="desktop-heading">
         <div class="desktop-brand">{{ appName }}</div>
         <h1>消息</h1>
       </div>
-      <div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+      <div class="header header-menu-wrap">
         <el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
           <i class="el-icon-search el-input__icon" slot="prefix"> </i>
         </el-input>
       </div>
-      <div v-if="configStore.desktopMode" class="conversation-filters" role="group" aria-label="会话分类">
+      <div class="conversation-filters" role="group" aria-label="会话分类">
         <button v-for="option in filters" :key="option.key" type="button"
           :aria-pressed="String(filterKey === option.key)" @click="filterKey = option.key">{{ option.label }}</button>
       </div>
       <div class="chat-loading" v-if="loading" v-loading="true" element-loading-text="消息接收中..."
         element-loading-spinner="el-icon-loading" element-loading-background="#F9F9F9" element-loading-size="24">
       </div>
-      <div v-if="configStore.desktopMode && !loading && !showChats.length" class="conversation-empty" role="status">
+      <div v-if="!loading && !showChats.length" class="conversation-empty" role="status">
         {{ searchText.trim() ? '没有匹配的会话' : filterKey === 'unread' ? '暂无未读消息' : '暂无会话' }}
       </div>
       <virtual-scroller class="scroll-box" :items="showChats">
@@ -30,7 +30,7 @@
         </template>
       </virtual-scroller>
     </resizable-aside>
-    <div v-if="configStore.desktopMode && !activeChat && !isSingleColumn" class="conversation-placeholder">
+    <div v-if="!activeChat && !isSingleColumn" class="conversation-placeholder">
       <i class="el-icon-chat-dot-round" aria-hidden="true"></i>
       <span>选择会话开始聊天</span>
     </div>
@@ -198,8 +198,7 @@ export default {
       return this.chatStore.blockingLoading
     },
     showChats() {
-      const category = this.configStore.desktopMode ? this.filterKey : 'all';
-      return filterConversations(this.chatStore.chats, category, this.searchText);
+      return filterConversations(this.chatStore.chats, this.filterKey, this.searchText);
     }
   },
   watch: {
@@ -210,11 +209,18 @@ export default {
     }
   },
   mounted() {
+    // 从通讯录再次打开同一联系人时，activeChat 引用不会变化。
+    this.stopChatActivation = this.chatStore.$onAction(({ name, after }) => {
+      if (name === 'activateChat') after(chat => {
+        if (chat) this.conversationListOnly = false;
+      });
+    });
     this.stopChatPageWidthObserver = createElementWidthObserver(this.$refs.chatPageRoot, (width) => {
       this.chatPageWidth = width;
     });
   },
   beforeDestroy() {
+    if (this.stopChatActivation) this.stopChatActivation();
     if (this.stopChatPageWidthObserver) {
       this.stopChatPageWidthObserver();
       this.stopChatPageWidthObserver = null;

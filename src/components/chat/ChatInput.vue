@@ -419,7 +419,7 @@ export default {
 			this.releaseDraftObjectUrls();
 			this.imageList = [];
 			this.fileList = [];
-			if (this.configStore.desktopMode) this.isEmpty = true;
+			this.isEmpty = true;
 			this.$refs.atBox.close();
 		},
 		releaseDraftObjectUrls() {

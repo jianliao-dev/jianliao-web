@@ -1,12 +1,12 @@
 <template>
-  <el-container class="group-page" :class="{ 'is-desktop': configStore.desktopMode, 'is-single-column': singleColumn }">
+  <el-container class="group-page" :class="{ 'is-single-column': singleColumn }">
     <resizable-aside v-show="!singleColumn || !showDetail" :fill="singleColumn"
       :default-width="260" :min-width="200" :max-width="500" storage-key="group-aside-width">
-      <div v-if="configStore.desktopMode" class="desktop-heading">
+      <div class="desktop-heading">
         <div class="desktop-brand">{{ appName }}</div>
         <h1>群组</h1>
       </div>
-      <div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+      <div class="header header-menu-wrap">
         <el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
           <i class="el-icon-search el-input__icon" slot="prefix"></i>
         </el-input>
@@ -20,7 +20,7 @@
         ></el-button>
       </div>
       <el-scrollbar class="group-items">
-        <div v-if="configStore.desktopMode && searchText.trim() && !groupGroups.length" class="group-empty" role="status">
+        <div v-if="searchText.trim() && !groupGroups.length" class="group-empty" role="status">
           没有匹配的群组
         </div>
         <div v-for="(group, i) in groupGroups" :key="group.letter">
@@ -42,16 +42,16 @@
       </el-scrollbar>
     </resizable-aside>
 
-    <div v-if="configStore.desktopMode && !singleColumn && !showDetail" class="group-placeholder">
+    <div v-if="!singleColumn && !showDetail" class="group-placeholder">
       <i class="icon iconfont icon-group" aria-hidden="true"></i>
       <span>选择群组查看资料</span>
     </div>
     <el-container class="container" v-show="showDetail">
-      <div class="header" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+      <div class="header header-menu-wrap">
         <button v-if="singleColumn" type="button" class="group-back el-icon-arrow-left"
           aria-label="返回群组列表" @click="listOnly = true"></button>
         <span class="group-title">{{ activeGroup.showGroupName }}</span>
-        <span v-if="configStore.desktopMode && (isOwner || isManager)" class="group-role">{{ isOwner ? '群主' : '管理员' }}</span>
+        <span v-if="(isOwner || isManager)" class="group-role">{{ isOwner ? '群主' : '管理员' }}</span>
       </div>
       <div class="container-box">
         <div class="unified-card">
@@ -759,12 +759,10 @@ export default {
     }
   },
   mounted() {
-    if (this.configStore.desktopMode) {
-      this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
-        this.singleColumn = resolveChatPageLayout(width).singleColumn;
-        if (!this.singleColumn) this.listOnly = false;
-      });
-    }
+    this.stopWidthObserver = createElementWidthObserver(this.$el, width => {
+      this.singleColumn = resolveChatPageLayout(width).singleColumn;
+      if (!this.singleColumn) this.listOnly = false;
+    });
     requestAnimationFrame(() => {
       this.loadPlanList();
       this.loadVipInfo();
@@ -784,279 +782,3 @@ export default {
   }
 };
 </script>
-<style lang="scss" scoped>
-.group-page:not(.is-desktop) {
-
-  .divider {
-    border-bottom: 1px #ddd solid;
-    margin: 10px;
-  }
-
-  .header {
-    height: 60px;
-    display: flex;
-    align-items: center;
-    padding: 0 12px;
-
-    .add-btn {
-      padding: 8px;
-      margin: 5px;
-      font-size: 16px;
-      border-radius: 50%;
-      background: var(--im-background-active);
-      color: var(--im-color-primary);
-      transition: all 0.3s ease;
-      font-weight: 600;
-      border: var(--im-border);
-
-      &:hover {
-        background: var(--im-background-active-dark);
-        transform: scale(1.1);
-      }
-    }
-  }
-
-  .group-items {
-    flex: 1;
-
-    .letter {
-      text-align: left;
-      font-size: var(--im-larger-size-larger);
-      margin: 5px 15px;
-      color: var(--im-text-color-light);
-    }
-  }
-
-  .container {
-    display: flex;
-    flex-direction: column;
-    background: #fcfdff;
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      padding: 0 12px;
-      line-height: 60px;
-      font-size: var(--im-font-size-larger);
-      border-bottom: var(--im-border);
-    }
-
-    .el-divider--horizontal {
-      margin: 16px 0;
-    }
-
-    .container-box {
-      overflow: auto;
-      padding: 20px;
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-
-      .unified-card {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        border-radius: 20px;
-        overflow: hidden;
-
-        .card-header {
-          padding: 20px 30px;
-          border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-
-          .avatar-section {
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-
-            .avatar {
-              position: relative;
-            }
-
-            .avatar-uploader {
-              position: relative;
-              display: inline-block;
-
-              .el-upload {
-                border: none !important;
-                border-radius: 50%;
-                cursor: pointer;
-                position: relative;
-                overflow: hidden;
-              }
-
-              .upload-overlay {
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(0, 0, 0, 0.6);
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 12px;
-                border-radius: 50%;
-                opacity: 0;
-                transition: all 0.3s ease;
-
-                i {
-                  font-size: 18px;
-                  margin-bottom: 4px;
-                }
-
-                span {
-                  font-size: 10px;
-                  font-weight: 500;
-                }
-              }
-
-              &:hover .upload-overlay {
-                opacity: 1;
-              }
-            }
-
-            .group-info {
-              flex: 1;
-              display: flex;
-              flex-direction: column;
-              margin: 0 20px;
-
-              .group-header {
-                padding: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-
-
-                .group-name {
-                  font-size: 24px;
-                  font-weight: 700;
-                  color: var(--im-text-color-primary);
-                  letter-spacing: -0.5px;
-                  display: flex;
-                  align-items: center;
-                  gap: 12px;
-                  margin: 0;
-                }
-
-                .more-btn {
-                  font-size: 20px;
-                  cursor: pointer;
-                  padding: 8px;
-                  border-radius: 50%;
-                  transition: all 0.3s ease;
-                  background: var(--im-background-active);
-                  color: var(--im-color-primary);
-                  margin: 0;
-
-                  &:hover {
-                    background: var(--im-background-active-dark);
-                    transform: scale(1.1);
-                  }
-                }
-              }
-
-              .members-preview {
-                background: rgba(255, 255, 255, 0.6);
-                border-radius: 12px;
-                padding: 12px 16px;
-                border: 1px solid rgba(0, 0, 0, 0.06);
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-
-                .members-avatars {
-                  display: flex;
-                  align-items: center;
-                  gap: 8px;
-                  flex-wrap: wrap;
-
-                  .member-avatar {
-                    position: relative;
-                    transition: all 0.3s ease;
-
-                    &:hover {
-                      transform: scale(1.1);
-                    }
-                  }
-
-                  .more-members-btn {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: 50%;
-                    background: var(--im-color-primary-light-2);
-                    color: white;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 12px;
-                    font-weight: 600;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3);
-
-                    &:hover {
-                      transform: scale(1.1);
-                      box-shadow: 0 4px 16px rgba(64, 158, 255, 0.4);
-                    }
-                  }
-
-                  .view-all-btn {
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-                    padding: 6px 12px;
-                    background: var(--im-color-primary-light-2);
-                    color: white;
-                    border-radius: 16px;
-                    font-size: var(--im-font-size-smaller);
-                    font-weight: 500;
-                    cursor: pointer;
-                    margin-left: 8px;
-
-                    i {
-                      font-size: 10px;
-                    }
-                  }
-                }
-              }
-            }
-
-          }
-        }
-
-        .card-content {
-          padding: 12px;
-          border-radius: 12px;
-
-          .info-content {
-            .form {
-              padding: 10px;
-
-              .el-form-item {
-                text-align: left;
-
-                .value {
-                  color: var(--im-text-color-light);
-                }
-              }
-
-              .btn-actions {
-                margin-top: 40px;
-                text-align: center;
-
-                .el-button {
-                  margin: 0 8px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-}
-</style>

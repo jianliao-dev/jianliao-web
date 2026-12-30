@@ -1,7 +1,7 @@
 <template>
 	<div v-show="isShow" class="chat-system-content">
 		<el-container>
-			<el-header height="50px" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<el-header height="50px" class="header-menu-wrap">
 				<span class="back el-icon-back" @click="onBack()"></span>
 			</el-header>
 			<el-main>

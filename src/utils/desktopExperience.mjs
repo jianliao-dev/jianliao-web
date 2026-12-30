@@ -1,4 +1,4 @@
-// 设备类别保持稳定，窗口宽度只交给各页的响应式布局处理。
+// 设备分类仅用于桌面历史会话恢复。所有设备共用视觉样式，布局随可用宽度调整。
 // 该判断不授予原生能力，也不参与客户端身份、登录或端点选择。
 export function isDesktopBrowser(browser) {
   if (!browser || !browser.userAgent) return false;

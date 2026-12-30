@@ -3,12 +3,12 @@
 		:data-layout-width="chatBoxWidth || ''" :data-side-mode="chatLayout.sidePresentation"
 		@click="onClickChatBox()" @keydown.esc.stop="closeSidePanel">
 		<el-container>
-			<el-header height="60px" :class="configStore.desktopMode ? 'header-menu-wrap' : ''">
+			<el-header height="60px" class="header-menu-wrap">
 				<button v-if="showBack" type="button" class="chat-back-button" title="返回会话列表"
 					aria-label="返回会话列表" @click.stop="$emit('back')">
 					<i class="el-icon-arrow-left" aria-hidden="true"></i>
 				</button>
-				<head-image v-if="configStore.desktopMode && !showPrivateAccountGate" class="conversation-avatar"
+				<head-image v-if="!showPrivateAccountGate" class="conversation-avatar"
 					:name="chat.showName" :url="chat.headImage" :size="38" radius="10px" :isShowUserInfo="false" />
 				<div class="chat-title-wrap" :class="{ 'has-private-meta': showPrivateHeaderMeta }">
 					<span class="title">{{ title }}</span>
@@ -192,14 +192,14 @@
 				</el-container>
 			</el-main>
 			<emotion v-if="showEmotionPanel" ref="emoBox" @emotion="onEmotion"
-				@hook:mounted="configStore.desktopMode && showEmotionPanel && showEmotionBox()"></emotion>
+				@hook:mounted="showEmotionPanel && showEmotionBox()"></emotion>
 			<chat-record v-if="showRecord" :visible="showRecord" @close="closeRecordBox" @send="onSendRecord"></chat-record>
 			<group-member-selector v-if="isGroup && showRtcSelector" ref="rtcSel" :group="group" @complete="onInviteOk"></group-member-selector>
 			<chat-selector v-if="showChatSelector" ref="chatSel" title="转发消息"
 				@hook:mounted="openPendingForward"></chat-selector>
 			<rtc-group-join v-if="isGroup && showRtcJoin" ref="rtcJoin" :groupId="group.id"></rtc-group-join>
 			<chat-history v-if="showChatHistory && !showPrivateAccountGate" ref="chatHistory" :chat="chat" :friend="friend" :group="group" @locateQuote="locateMessage"
-				:groupMembers="groupMembers" @hook:mounted="configStore.desktopMode && showChatHistory && showHistoryBox()"></chat-history>
+				:groupMembers="groupMembers" @hook:mounted="showChatHistory && showHistoryBox()"></chat-history>
 			<right-menu v-if="showRightMenu" ref="rightMenu" @select="onSelectMenu"></right-menu>
 		</el-container>
 	</div>
@@ -1414,7 +1414,7 @@ export default {
 		},
 		showEmotionBox() {
 			this.showEmotionPanel = true;
-			if (this.configStore.desktopMode && !this.$refs.emoBox) return;
+			if (!this.$refs.emoBox) return;
 			let width = this.$refs.emotion.offsetWidth;
 			let left = this.$elm.fixLeft(this.$refs.emotion);
 			let top = this.$elm.fixTop(this.$refs.emotion);
@@ -1569,8 +1569,8 @@ export default {
 				return;
 			}
 			this.showChatHistory = true;
-			// 首次按需加载可能跨过多个渲染周期，桌面端由 mounted 继续打开。
-			if (this.configStore.desktopMode && !this.$refs.chatHistory) return;
+			// 首次按需加载可能跨过多个渲染周期，由 mounted 继续打开。
+			if (!this.$refs.chatHistory) return;
 			this.$nextTick(() => {
 				this.$openRef('chatHistory');
 			})
@@ -1997,7 +1997,7 @@ export default {
 		onForwardMessage(msgInfo) {
 			this.showChatSelector = true;
 			// 首次按需加载时，等选择器挂载完成再打开。
-			if (this.configStore.desktopMode && !this.$refs.chatSel) {
+			if (!this.$refs.chatSel) {
 				this.pendingForwardMessage = msgInfo;
 				return;
 			}
@@ -3119,7 +3119,7 @@ export default {
 			return resolveChatPaneLayout(this.chatBoxWidth);
 		},
 		showHeaderActions() {
-			return this.configStore.desktopMode && this.chatLayout.headerPresentation === 'inline'
+			return this.chatLayout.headerPresentation === 'inline'
 				&& !this.showPrivateAccountGate && !this.notAllowInputTip;
 		},
 		conversationActions() {

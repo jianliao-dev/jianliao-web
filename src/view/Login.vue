@@ -1,5 +1,5 @@
 <template>
-	<div class="login-view" :class="configStore.desktopMode ? 'white-backgroup' : ''">
+	<div class="login-view white-backgroup">
 		<div class="decoration decoration-1"></div>
 		<div class="decoration decoration-2"></div>
 		<div class="decoration decoration-3"></div>
@@ -702,23 +702,6 @@ export default {
 		&:hover:not(:disabled), &:focus-visible { border-color: var(--im-color-primary); color: var(--im-color-primary); }
 		&:disabled { opacity: .55; cursor: not-allowed; }
 		img { border-radius: 50%; object-fit: cover; }
-	}
-}
-.login-view:not(.white-backgroup) {
-	overflow-y: auto;
-	.content { align-items: flex-start; height: max-content; padding: 18px 14px 60px; }
-	.content .form { margin: auto; max-width: 100%; padding: 18px; }
-	.content .form .title {
-		margin: 0 0 12px;
-		&::before {
-			content: "";
-			display: inline-block;
-			width: 36px;
-			height: 36px;
-			margin: -3px 10px 0 0;
-			vertical-align: middle;
-			background: url('../assets/image/auth-chat.svg') center / contain no-repeat;
-		}
 	}
 }
 .connection-status {

@@ -1,4 +1,4 @@
-// 电脑端账号页面共用样式，仅 Electron 需要预留窗口拖动条。
+// 各端账号页面共用样式，仅 Electron 需要预留窗口拖动条。
 #app > :is(.login-view, .register, .server-id-view, .reset-pwd).white-backgroup {
   --im-color-primary: #964020;
   --im-text-color: #252529;
@@ -457,6 +457,21 @@
         i { grid-row: span 2; margin: 0; font-size: 24px; }
         h3 { margin-bottom: 2px; }
       }
+    }
+  }
+}
+
+@media (max-width: 540px) {
+  body.desktop-web #app > :is(.login-view, .register, .server-id-view, .reset-pwd).white-backgroup {
+    height: 100%;
+    height: 100dvh;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+
+    > :is(.content, .reset-wizard) {
+      padding: 20px clamp(12px, 5vw, 24px);
+      .el-input__inner { font-size: 16px; }
+      .title { margin-bottom: 16px; }
+      .submit-btn { min-height: 44px; }
     }
   }
 }

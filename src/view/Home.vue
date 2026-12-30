@@ -1,55 +1,43 @@
 <template>
 	<div class="home-page" @click="closeAllBox" @contextmenu="closeAllBox">
-		<div class="app-container" :class="{
+		<div class="app-container desktop-shell" :class="{
 			fullscreen: configStore.electronMode || configStore.fullScreen,
-			'desktop-shell': configStore.desktopMode,
-			'desktop-chat': configStore.desktopMode && $route.name === 'Chat',
-			'desktop-contacts': configStore.desktopMode && $route.name === 'Friend',
-			'desktop-groups': configStore.desktopMode && $route.name === 'GROUP',
-			'desktop-settings': configStore.desktopMode && $route.name === 'Setting'
+			'desktop-chat': $route.name === 'Chat',
+			'desktop-contacts': $route.name === 'Friend',
+			'desktop-groups': $route.name === 'GROUP',
+			'desktop-settings': $route.name === 'Setting'
 		}">
 			<div class="navi-bar">
 				<div class="navi-bar-box">
 					<div class="top">
-						<div class="avater" @click="showUserProfile" :title="configStore.desktopMode ? '个人信息' : null">
+						<div class="avater" @click="showUserProfile" title="个人信息">
 							<head-image :name="mine.nickName" :size="42" :url="mine.headImageThumb">
 							</head-image>
 						</div>
-						<div class="menu">
-							<router-link class="link" v-bind:to="'/home/chat'" aria-label="消息"
-								:title="configStore.desktopMode ? '消息' : null">
+						<nav class="menu" aria-label="主导航">
+							<router-link class="link" to="/home/chat" aria-label="消息" title="消息">
 								<div class="menu-item">
 									<span class="icon iconfont icon-chat"></span>
 									<div v-show="unreadCount > 0" class="unread-text">{{ unreadCount }}</div>
 								</div>
 							</router-link>
-							<router-link class="link" v-bind:to="'/home/friend'" aria-label="通讯录"
-								:title="configStore.desktopMode ? '通讯录' : null">
+							<router-link class="link" to="/home/friend" aria-label="通讯录" title="通讯录">
 								<div class="menu-item">
 									<span class="icon iconfont icon-friend"></span>
 									<div v-show="recvCount > 0" class="unread-text">{{ recvCount }}</div>
 								</div>
 							</router-link>
-							<router-link class="link" v-bind:to="'/home/group'" aria-label="群组"
-								:title="configStore.desktopMode ? '群组' : null">
+							<router-link class="link" to="/home/group" aria-label="群组" title="群组">
 								<div class="menu-item">
 									<span class="icon iconfont icon-group" style="font-size: 28px"></span>
 								</div>
 							</router-link>
-							<router-link class="link" v-bind:to="'/home/setting'" aria-label="设置"
-								:title="configStore.desktopMode ? '设置' : null">
+							<router-link class="link" to="/home/setting" aria-label="设置" title="设置">
 								<div class="menu-item">
 									<span class="icon iconfont icon-setting" style="font-size: 20px"></span>
 								</div>
 							</router-link>
-
-
-								<!-- <router-link class="link" v-bind:to="'/home/website'">
-								<div class="menu-item website-menu-item" title="官网">
-									<i class="icon el-icon-link"></i>
-								</div>
-							</router-link> -->
-						</div>
+						</nav>
 					</div>
 
 					<div class="bottom">
@@ -64,7 +52,7 @@
 			</div>
 			<div class="content-box">
 				<keep-alive>
-					<router-view></router-view>
+					<router-view @profile="showUserProfile" @logout="onExit()"></router-view>
 				</keep-alive>
 			</div>
 			<div v-if="watermarkStyle" class="anti-screenshot-watermark" :style="watermarkStyle" aria-hidden="true"></div>
