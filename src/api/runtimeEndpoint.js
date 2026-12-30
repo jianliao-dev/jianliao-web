@@ -1,7 +1,7 @@
 // Public builds pin both transports. Neither remote config nor old local caches
 // may redirect an authenticated request to a different server.
-const api = process.env.VUE_APP_DEMO === '1' ? window.location.origin : 'https://api.jianliao.dev'
-const ws = process.env.VUE_APP_DEMO === '1' ? 'demo://local' : 'wss://wss.jianliao.dev/im'
+const api = 'https://api.jianliao.dev'
+const ws = 'wss://wss.jianliao.dev/im'
 
 export const getRuntimeApiPrimaryUrl = () => api
 export const getRuntimeWsPrimaryUrl = () => ws

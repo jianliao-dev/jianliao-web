@@ -445,8 +445,7 @@ const tryConnect = (candidates, accessToken, index = 0, generation = connectionG
   loginAckReceived = false;
   lastConnectAt = Date.now();
   try {
-    const Transport = process.env.VUE_APP_DEMO === '1' ? require('../demo/transport.mjs').DemoSocket : WebSocket;
-    websock = new Transport(targetUrl);
+    websock = new WebSocket(targetUrl);
   } catch (error) {
     failover('socket-create-failed', error);
     return;

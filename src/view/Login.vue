@@ -16,19 +16,10 @@
 				v-loading="loading"
 				element-loading-text="正在登录...">
 				<div class="title">简聊IM</div>
-				<section v-if="isDemo" class="demo-accounts">
-					<h2>选择一个身份，开始聊天</h2>
-					<p>打开两个标签页，分别选择不同的体验账号，即可互发消息。</p>
-					<button v-for="account in demos" :key="account.id" type="button"
-						:aria-label="account.nickName" :disabled="loading" @click="enterDemo(account)">
-						<b>{{ account.nickName.slice(0, 1) }}</b>
-						<span>{{ account.nickName }}<small>{{ account.userName }}</small></span>
-						<i class="el-icon-right" aria-hidden="true"></i>
-					</button>
-					<p>本机模拟演示，所有体验账号共用此浏览器的存储。请勿输入隐私信息。</p>
-					<a href="https://github.com/jianliao-dev/jianliao-web" target="_blank" rel="noopener noreferrer">在 GitHub 查看源码 ↗</a>
-				</section>
-				<template v-else>
+				<div v-if="configStore.configLoadFailed" class="connection-status" role="status">
+					暂时无法连接服务器，请检查网络后重试。
+					<button type="button" :disabled="retrying" @click="retryConnection">{{ retrying ? '连接中…' : '重新连接' }}</button>
+				</div>
 				<el-form-item prop="terminal" v-show="false">
 					<el-input type="terminal" v-model="loginForm.terminal"></el-input>
 				</el-form-item>
@@ -75,17 +66,16 @@
 				<div v-if="configStore.features.loginLocationVerificationEnabled" class="login-location-notice">
 					登录时将请求当前位置，用于登录安全校验；Windows 客户端会同时校验脱敏 Wi-Fi 指纹。
 				</div>
-				<el-button class="submit-btn" type="primary" @click="submitForm()">登录</el-button>
+				<el-button class="submit-btn" :disabled="configStore.configLoadFailed" type="primary" @click="submitForm()">登录</el-button>
 				<div v-if="configStore.saasMode" class="switch-server" @click="goSwitchServer">
 					<span class="switch-server__action">切换服务器</span>
 					<span class="switch-server__name">{{ currentServerName }}</span>
 				</div>
-				<div class="qr-switch-btn" type="success" @click="toggleLoginMode">
+				<div v-if="!configStore.configLoadFailed" class="qr-switch-btn" type="success" @click="toggleLoginMode">
 					<i class="iconfont icon-scan"></i>
 					扫码登录
 				</div>
 				<!-- <div class="register"><router-link to="/register">没有账号？立即注册</router-link></div> -->
-				</template>
 			</el-form>
 			<QrLogin v-if="loginMode === 'qr'" @back="goBackToPassword" />
 		</div>
@@ -135,8 +125,7 @@ export default {
 			callback();
 		};
 		return {
-			isDemo: process.env.VUE_APP_DEMO === '1',
-			demos: process.env.VUE_APP_DEMO === '1' ? require('../demo/data.mjs').accounts : [],
+			retrying: false,
 			loading: false,
 			rememberPassword: false,
 			isAutoLogin: false,
@@ -156,11 +145,18 @@ export default {
 		};
 	},
 	methods: {
-		enterDemo(account) {
-			if (!this.isDemo || this.loading) return;
-			this.loginForm.userName = account.userName;
-			this.loginForm.password = 'demo';
-			this.performPasswordLogin();
+		async retryConnection() {
+			if (this.retrying) return;
+			this.retrying = true;
+			try {
+				await this.configStore.loadConfig({ force: true });
+				// 重新走服务器选择和登录前校验。
+				this.$router.go(0);
+			} catch (error) {
+				this.$message.error(error.message || '连接失败，请稍后重试');
+			} finally {
+				this.retrying = false;
+			}
 		},
 		getWebDeviceId() {
 			return getOrCreateWebDeviceId();
@@ -198,7 +194,7 @@ export default {
 			};
 		},
 		submitForm(options = {}) {
-			if (this.loading) return;
+			if (this.loading || this.configStore.configLoadFailed) return;
 			const automatic = !!(options && options.automatic);
 			this.$refs.loginForm.validate((valid) => {
 				if (valid) {
@@ -234,7 +230,7 @@ export default {
 				sessionStorage.setItem('loginEntrySaasMode', this.configStore && this.configStore.saasMode ? '1' : '0');
 				sessionStorage.setItem('accessToken', data.accessToken);
 				sessionStorage.setItem('refreshToken', data.refreshToken);
-				const preferenceResult = this.isDemo ? null : await this.persistLoginPreference();
+				const preferenceResult = await this.persistLoginPreference();
 				if (preferenceResult && preferenceResult.warningMessage) {
 					this.$message.warning(preferenceResult.warningMessage);
 				} else {
@@ -516,7 +512,6 @@ export default {
 		}
 	},
 	mounted() {
-		if (this.isDemo) return;
 		this.migrateLegacyServerName();
 		this.loginForm.userName = localStorage.getItem("username") || '';
 		this.loginForm.password = '';
@@ -591,6 +586,28 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.connection-status {
+	margin-bottom: 16px;
+	padding: 10px 12px;
+	color: #76361d;
+	background: #fcf1e9;
+	border-radius: 9px;
+	font-size: 13px;
+	line-height: 1.6;
+	text-align: left;
+	overflow-wrap: anywhere;
+	button {
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+		padding: 0;
+	}
+}
+#app > .login-view .submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+
 .login-view {
 	width: 100%;
 	height: 100%;
@@ -945,18 +962,4 @@ export default {
 	}
 }
 
-</style>
-
-<style scoped>
-.demo-accounts { text-align: center; font-size: 13px; color: #655e58; line-height: 1.6; }
-.demo-accounts h2 { font-size: 16px; color: #272522; margin: 12px 0 4px; }
-.demo-accounts p { margin: 8px 0 16px; }
-.demo-accounts a { color: #913f21; }
-.demo-accounts button { display: flex; align-items: center; width: 100%; padding: 12px; margin: 9px 0; text-align: left; background: #fff; border: 1px solid #e6e3df; border-radius: 12px; cursor: pointer; color: #312e2a; font: inherit; font-weight: 600; }
-.demo-accounts button:hover, .demo-accounts button:focus-visible { border-color: #ab5a34; background: #fffaf6; }
-.demo-accounts b { width: 36px; line-height: 36px; border-radius: 10px; background: #f6dfca; text-align: center; margin-right: 12px; color: #823519; font-size: 16px; }
-.demo-accounts button:nth-of-type(2) b { background: #dbebe1; color: #245a3d; }
-.demo-accounts button:nth-of-type(3) b { background: #e0e7fc; color: #465a89; }
-.demo-accounts small { display: block; font-weight: 400; color: #726b65; }
-.demo-accounts i { margin-left: auto; font-size: 18px; color: #964020; }
 </style>

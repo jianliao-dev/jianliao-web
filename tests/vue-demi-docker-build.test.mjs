@@ -14,7 +14,7 @@ test('Docker 构建保留脚本隔离并显式准备 Vue-Demi', () => {
 })
 
 test('Pages 与 Docker 使用相同的生产构建和 Vue-Demi 准备步骤', () => {
-  assert.equal(packageJson.scripts['build:pages'], 'npm run build:demo')
+  assert.equal(packageJson.scripts['build:pages'], 'npm run build')
   assert.match(packageJson.scripts.build, /vue-cli-service build && npm run audit:chat-bundle/)
 })
 

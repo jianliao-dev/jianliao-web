@@ -18,46 +18,36 @@ async function check(){
  const base=process.env.AUDIT_URL || 'http://127.0.0.1:'+server.address().port+root
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE})
  const context=await browser.newContext({viewport:{width:1366,height:860}})
- const errors=[],remote=[],pages=[]
+ const errors=[],remote=[],api=[]
  try {
- for(const name of ['林夏','小周','阿宁']){
  const page=await context.newPage()
- pages.push(page)
- page.setDefaultTimeout(7000)
+ page.setDefaultTimeout(45000)
  page.on('pageerror',e=>errors.push(e.message))
- page.on('console',msg=>{if(msg.type()==='error')console.log('console',msg.text().slice(0,150))})
- page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))remote.push(new URL(r.url()).origin)})
- page.on('websocket',ws=>remote.push('socket'))
- await page.goto(base)
- await page.locator('.demo-accounts').waitFor()
- assert.equal(await page.locator('input[type=password]').count(),0)
- await page.getByRole('button',{name,exact:true}).click()
- await page.locator('.chat-item').nth(2).waitFor()
- console.log(name,'chats',await page.locator('.chat-item').count())
- }
- const [a,b,c]=pages
- const open=async(p,name)=>p.locator('.chat-item').filter({hasText:name}).first().click()
- const send=async(p,text)=>{await p.locator('.edit-container[contenteditable=true]').fill(text);await p.locator('.send-btn-area button').click()}
- await open(a,'小周'); await open(b,'林夏')
- await send(a,'私聊校验123')
- await b.getByText('私聊校验123',{exact:true}).first().waitFor()
- assert(!(await c.locator('body').innerText()).includes('私聊校验123'))
- for(const p of pages)await open(p,'周末出游计划')
- await send(b,'群聊校验456')
- for(const p of pages)await p.getByText('群聊校验456',{exact:true}).first().waitFor()
- await a.reload();await a.locator('.chat-item').nth(2).waitFor()
- await a.getByText('群聊校验456',{exact:true}).first().waitFor()
+ page.on('request',r=>{
+   const url=new URL(r.url())
+   if(url.origin==='https://api.jianliao.dev')api.push(url.pathname)
+   else if(/^https?:/.test(url.protocol)&&url.origin!==new URL(base).origin)remote.push(url.origin)
+ })
+ await page.goto(base+'#/login')
+ const form=page.locator('.login-view.white-backgroup .form')
+ await form.locator('input[name=username]').waitFor()
+ await form.locator('input[type=password]').waitFor()
+ assert.equal(await page.locator('.demo-accounts').count(),0)
+ assert(api.includes('/system/config'))
+ assert(!api.includes('/login'))
+ const button=form.locator('.submit-btn')
+ assert.equal(await button.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(150, 64, 32)')
  for(const width of [1440,1024,761,760,759,721,720,719,390]){
- await a.setViewportSize({width,height:width<800?640:850})
- await a.waitForTimeout(220)
- const overflow=await a.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
- console.log('width',width,'overflow',overflow)
- assert(overflow<=1)
+   await page.setViewportSize({width,height:width<800?640:850})
+   const rect=await form.boundingBox()
+   assert(rect.x>=0&&rect.x+rect.width<=width+1)
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1))
  }
- assert.deepEqual(remote,[]);assert.deepEqual(errors,[])
- console.log('PASS private, group, reload, isolation, viewport, no external requests',base)
- }catch(e){console.log('issues',errors,remote)
- for(const p of pages)console.log(p.url())
- throw e}finally{await browser.close();server.close()}
+ assert.deepEqual(remote,[])
+ assert.deepEqual(errors,[])
+ const unavailable=await page.locator('.connection-status').isVisible()
+ console.log('PASS login layout, 9 widths, pinned API. Config failure visible:',unavailable)
+ if(process.env.REQUIRE_LIVE==='1')assert(!unavailable,'无法加载服务端配置')
+ }finally{await browser.close();server.close()}
 }
 check().catch(e=>{console.error(e.message);server.close();process.exitCode=1})

@@ -74,7 +74,6 @@ const getCurrentCompanyCode = () => {
 const baseURL = getRuntimeApiPrimaryUrl();
 
 const http = axios.create({
-  adapter: process.env.VUE_APP_DEMO === '1' ? require('../demo/transport.mjs').demoAdapter : axios.defaults.adapter,
   baseURL,
   timeout: REQUEST_TIMEOUT
 });

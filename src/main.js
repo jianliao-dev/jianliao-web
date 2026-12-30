@@ -25,6 +25,9 @@ import useGroupStore from './store/groupStore.js'
 import useUserStore from './store/userStore.js'
 import useConfigStore from './store/configStore.js'
 
+import { retireLocalSession } from './utils/retireLocalSession.mjs'
+
+retireLocalSession(sessionStorage, localStorage)
 Vue.use(PiniaVuePlugin)
 const pinia = createPinia()
 

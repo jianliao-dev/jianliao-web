@@ -1,10 +1,9 @@
-const demo = process.env.JIANLIAO_DEMO === '1'
-process.env.VUE_APP_DEMO = demo ? '1' : '0'
 process.env.VUE_APP_CLIENT_CODE = 'jianliao-web'
 process.env.VUE_APP_CLIENT_VERSION = require('./package.json').version
 process.env.VUE_APP_CLIENT_PROTOCOL_VERSION = '1'
 
 module.exports = {
+  parallel: false,
   publicPath: './',
   productionSourceMap: false,
   chainWebpack(config) {

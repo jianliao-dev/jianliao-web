@@ -32,7 +32,6 @@ function parseBoolish(value, defaultValue = false) {
   return Boolean(value);
 }
 
-const TEST_BUILD_ENABLED = process.env.VUE_APP_DEMO === '1';
 let configLoadSeq = 0;
 let endpointRefreshListenerInstalled = false;
 
@@ -125,7 +124,7 @@ export default defineStore('configStore', {
     configLoadedAt: 0,
     configLoadFailed: false,
     testBuild: {
-      enabled: TEST_BUILD_ENABLED,
+      enabled: false,
       serverId: ''
     }
   }),
@@ -275,6 +274,7 @@ export default defineStore('configStore', {
       this.configLoadingPromise = new Promise((resolve, reject) => {
         http({
           url: '/system/config',
+          timeout: 10000,
           method: 'GET',
           params: getClientIdentityParams(),
           hideErrorMessage: true,
