@@ -84,9 +84,13 @@ body.desktop-web .home-page {
       .resize-handle:hover .resize-line, .resizing .resize-line { background: #cda492; }
     }
     .desktop-heading {
-      padding: 25px 19px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
       text-align: left;
       .desktop-brand {
+        margin-left: auto;
         color: var(--im-text-color-light);
         font-size: 11px;
         letter-spacing: 2px;
@@ -94,13 +98,18 @@ body.desktop-web .home-page {
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      h1 { font-size: 22px; line-height: 32px; margin: 3px 0 0; }
+      h1 { flex: none; font-size: 20px; line-height: 28px; margin: 0; }
     }
+    .setting-aside .desktop-heading { padding: 18px 16px 0; }
     > .resizable-aside > .header.header-menu-wrap {
       margin: 0;
-      padding: 0 15px;
-      height: 54px;
+      padding: 18px 15px 10px;
+      height: auto;
+      flex-wrap: wrap;
+      gap: 8px;
       flex-shrink: 0;
+      .desktop-heading { flex: 0 0 100%; }
+      .search-text { flex: 1; min-width: 0; }
       .el-input__inner {
         background: #edede8;
         border: 1px solid transparent;
@@ -118,8 +127,6 @@ body.desktop-web .home-page {
     &:not(.is-single-column) > .resizable-aside { max-width: calc(100% - 352px); }
 
     > .resizable-aside > .header {
-      gap: 8px;
-      .search-text { min-width: 0; }
       .add-btn {
         flex: none;
         margin: 0;
@@ -201,7 +208,17 @@ body.desktop-web .home-page {
         min-height: 0;
         > :is(.chat-page, .friend-page, .group-page, .setting-page) { height: 100%; }
       }
-      .desktop-heading { padding-top: 14px; }
+      .desktop-heading {
+        .desktop-brand { display: none; }
+        h1 { font-size: 18px; }
+      }
+      .resizable-aside > .header.header-menu-wrap {
+        flex-wrap: nowrap;
+        padding: 8px 12px 8px 16px;
+        .desktop-heading { flex: none; margin-right: 4px; }
+        .el-input__inner { height: 40px; font-size: 16px; }
+        .add-btn { width: 40px; height: 40px; }
+      }
       .navi-bar {
         flex: 0 0 auto;
         width: 100%;
@@ -239,7 +256,10 @@ body.desktop-web .home-page {
         padding-bottom: env(safe-area-inset-bottom);
         > .navi-bar { display: none; }
       }
-      .chat-page .conversation-filters button { min-height: 36px; }
+      .chat-page .conversation-filters {
+        padding-bottom: 6px;
+        button { min-height: 36px; }
+      }
       .chat-conversation-box .content-box .im-chat-footer {
         .chat-tool-bar {
           overflow-x: auto;
@@ -255,14 +275,11 @@ body.desktop-web .home-page {
         .chat-back-button, .btn-side { width: 44px; height: 44px; flex-basis: 44px; }
       }
       .setting-aside .desktop-heading {
-        position: relative;
-        padding-right: 72px;
+        padding: 6px 12px 6px 16px;
+        justify-content: space-between;
         .mobile-profile {
           display: grid;
           place-items: center;
-          position: absolute;
-          right: 14px;
-          bottom: 0;
           width: 44px;
           height: 44px;
           border: 0;

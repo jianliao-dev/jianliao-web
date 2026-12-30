@@ -3,11 +3,11 @@
     :data-layout-width="chatPageWidth || ''" :data-layout-mode="isSingleColumn ? 'single' : 'split'">
     <resizable-aside v-show="showConversationList" :default-width="260" :min-width="200" :max-width="500"
       storage-key="chat-aside-width" :fill="isSingleColumn" :disabled="isSingleColumn">
-      <div class="desktop-heading">
-        <div class="desktop-brand">{{ appName }}</div>
-        <h1>消息</h1>
-      </div>
       <div class="header header-menu-wrap">
+        <div class="desktop-heading">
+          <h1>消息</h1>
+          <div class="desktop-brand">{{ appName }}</div>
+        </div>
         <el-input class="search-text" size="small" placeholder="搜索" v-model="searchText">
           <i class="el-icon-search el-input__icon" slot="prefix"> </i>
         </el-input>

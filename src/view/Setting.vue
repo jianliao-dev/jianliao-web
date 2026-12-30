@@ -2,8 +2,8 @@
 	<el-container class="setting-page" :class="{ 'is-single-column': singleColumn }">
 		<el-aside v-show="!singleColumn || menuOpen" width="230px" class="setting-aside" :class="{ fullscreen: configStore.fullScreen }">
 			<div class="desktop-heading">
-				<div class="desktop-brand">{{ appName }}</div>
 				<h1>设置</h1>
+				<div class="desktop-brand">{{ appName }}</div>
 				<button type="button" class="mobile-profile" aria-label="个人信息" @click="$emit('profile')">
 					<head-image :size="40" :name="userStore.userInfo.nickName" :url="userStore.userInfo.headImageThumb"
 						radius="10px" :is-show-user-info="false" />
