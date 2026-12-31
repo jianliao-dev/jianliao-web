@@ -11,7 +11,7 @@ Open-source chat for the web and Windows. Message a friend, plan a trip in a gro
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[Local setup](#local-setup)　·　[简体中文](README.md)
+[Website](https://jianliao.dev/)　·　**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[Local setup](#local-setup)　·　[简体中文](README.md)　·　[Telegram](https://t.me/jianliaodev)
 
 </div>
 
@@ -120,6 +120,12 @@ npm run audit:responsive-layout
 ```
 
 The browser audit uses a temporary local server. It checks the login form, desktop theme, nine viewport widths and API destinations. Set `AUDIT_URL` to test a deployed site and `REQUIRE_LIVE=1` to require a successful configuration response. The audit does not sign in or send messages.
+
+## Community and contact
+
+- Join the [Telegram group](https://t.me/jianliaodev) to chat with other users. Use [GitHub Issues](https://github.com/jianliao-dev/jianliao-web/issues) for bugs and feature requests.
+- To improve the interface, documentation or tests, see the [contributing guide](CONTRIBUTING.md).
+- For general inquiries and partnerships, email [mail@jianliao.dev](mailto:mail@jianliao.dev). Report vulnerabilities privately using the [security guide](SECURITY.md).
 
 ## Roadmap
 

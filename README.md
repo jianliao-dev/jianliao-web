@@ -4,14 +4,14 @@
 
 # 简聊 · Jianliao Web
 
-微信风格的开源即时通讯客户端。在浏览器或 Windows 上和朋友聊天，一起发照片、传文件、约出行。
+开源即时通讯客户端。在浏览器或 Windows 上实时私聊、群聊，分享照片、表情和文件。
 
 [![MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-v1.3.1-0078D4)](https://github.com/jianliao-dev/jianliao-web/releases/tag/v1.3.1)
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)
+[官网](https://jianliao.dev/)　·　**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)　·　[Telegram](https://t.me/jianliaodev)
 
 </div>
 
@@ -122,6 +122,12 @@ npm run audit:responsive-layout
 ```
 
 浏览器测试会在本地临时端口启动静态站，检查登录表单、桌面主题、九种视口宽度和 API 请求目标。用 `AUDIT_URL` 指定已部署站点，设置 `REQUIRE_LIVE=1` 可要求配置接口可用。该测试不会提交登录凭证或发送消息。
+
+## 社区与联系
+
+- 在 [Telegram 社区](https://t.me/jianliaodev) 交流使用经验。报告问题或建议功能，请到 [GitHub Issues](https://github.com/jianliao-dev/jianliao-web/issues)。
+- 想改进界面、文档或测试？先看[贡献指南](CONTRIBUTING.md)。
+- 合作与一般咨询请发邮件至 [mail@jianliao.dev](mailto:mail@jianliao.dev)。发现安全漏洞，请按[安全报告指南](SECURITY.md)私下联系。
 
 ## 开发计划
 
