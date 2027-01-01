@@ -11,7 +11,7 @@ Open-source chat for the web and Windows. Message a friend, plan a trip in a gro
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-[Website](https://jianliao.dev/)　·　**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[Local setup](#local-setup)　·　[简体中文](README.md)　·　[Telegram](https://t.me/jianliaodev)
+[Website](https://jianliao.dev/)　·　**[Try live chat](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[Download Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[Developer guide](docs/development.en.md)　·　[简体中文](README.md)　·　[Telegram](https://t.me/jianliaodev)
 
 </div>
 
@@ -66,60 +66,9 @@ F2A19053A5A89B23E578B5A73C1BA7862E798C90607837D926395BB283B7B03F
 
 </details>
 
-## Local setup
+## Development
 
-Use Node.js 22.22.3 and npm 10.9.8. The client uses Vue 2.7, Pinia and Element UI.
-
-```sh
-git clone https://github.com/jianliao-dev/jianliao-web.git
-cd jianliao-web
-npm ci
-npm run build:pages
-npx serve dist
-```
-
-The static preview can display the UI. The public API blocks direct cross-origin sign-in from localhost. To try a real demo account, build the Docker `preview` target and open the [local preview](http://127.0.0.1:8080/#/login). Bind only to loopback. This build forwards same-origin `/api/` requests to the public API and connects directly to the live WebSocket service. Other demo users can see your messages.
-
-```sh
-docker build --target preview -t jianliao-web:preview .
-docker run --rm -p 127.0.0.1:8080:80 jianliao-web:preview
-```
-
-### Connecting to a server
-
-Use `npm run serve` for development and `npm run build` for a production build. To connect to a compatible server, edit the [client endpoints](src/api/runtimeEndpoint.js) and the [content security policy](public/index.html), then rebuild.
-
-| Transport | Default endpoint |
-| --- | --- |
-| HTTPS API | `https://api.jianliao.dev` |
-| WebSocket | `wss://wss.jianliao.dev/im` |
-
-The service needs Jianliao accounts, valid TLS certificates, CORS rules for the client origin and a gateway that supports WebSocket upgrades. The public Pages origin is `https://jianliao-dev.github.io`. This repository excludes the backend, admin console and deployment secrets.
-
-The demo submits device information to `POST /login?demo=1` using slot 1, 2 or 3. The server maps each slot to a restricted identity and performs authentication. Implement the corresponding endpoints and account restrictions on your server or remove the demo controls. Never embed passwords in the client.
-
-When [reporting an issue](https://github.com/jianliao-dev/jianliao-web/issues), omit credentials and private conversations.
-
-### Browser sign-in
-
-The login page lists Google, Apple, Microsoft and GitHub only when enabled on the server. After your first authorization, choose **Create a new account** to register under the server’s rules or **Link an existing account** to verify your Jianliao username and password. The same identity signs you in directly next time. If registration is closed, only linking is available. Shared demo accounts cannot be linked. The Windows embedded client keeps its existing sign-in options.
-
-Register `https://api.jianliao.dev/oauth/callback/{provider}` with each provider, using `google`, `apple`, `microsoft` or `github`. Keep credentials on the server. For self-hosting, update the callback, return site and client URL validation together.
-
-### Verification
-
-```sh
-npm test
-npm run test:message-sync
-npm run test:websocket-recovery
-npm run test:chat-switch
-npm run test:responsive-layout
-npm run build:pages
-npx playwright-core install chromium
-npm run audit:responsive-layout
-```
-
-The browser audit uses a temporary local server. It checks the login form, desktop theme, nine viewport widths and API destinations. Set `AUDIT_URL` to test a deployed site and `REQUIRE_LIVE=1` to require a successful configuration response. The audit does not sign in or send messages.
+[Local setup](docs/development.en.md#local-setup) · [Connect your own service](docs/development.en.md#connect-your-own-service) · [Run tests](docs/development.en.md#verification)
 
 ## Community and contact
 

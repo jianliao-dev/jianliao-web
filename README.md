@@ -11,7 +11,7 @@
 [![Live demo](https://img.shields.io/badge/demo-live-16845B)](https://jianliao-dev.github.io/jianliao-web/#/login)
 [![GitHub Stars](https://img.shields.io/github/stars/jianliao-dev/jianliao-web?style=flat)](https://github.com/jianliao-dev/jianliao-web/stargazers)
 
-[官网](https://jianliao.dev/)　·　**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[本地运行](#本地运行)　·　[English](README.en.md)　·　[Telegram](https://t.me/jianliaodev)
+[官网](https://jianliao.dev/)　·　**[一键体验](https://jianliao-dev.github.io/jianliao-web/#/login)**　·　**[下载 Windows x64](https://github.com/jianliao-dev/jianliao-web/releases/download/v1.3.1/Jianliao-Desktop-1.3.1-win-x64.zip)**　·　[开发者文档](docs/development.md)　·　[English](README.en.md)　·　[Telegram](https://t.me/jianliaodev)
 
 </div>
 
@@ -68,60 +68,9 @@ F2A19053A5A89B23E578B5A73C1BA7862E798C90607837D926395BB283B7B03F
 
 </details>
 
-## 本地运行
+## 参与开发
 
-使用 Node.js 22.22.3 和 npm 10.9.8。项目基于 Vue 2.7、Pinia 和 Element UI。
-
-```sh
-git clone https://github.com/jianliao-dev/jianliao-web.git
-cd jianliao-web
-npm ci
-npm run build:pages
-npx serve dist
-```
-
-静态预览可以查看界面，正式接口不允许本地网页直接跨域登录。要在本机使用真实体验账号，请用 Docker 的 `preview` 构建并打开 [本机预览](http://127.0.0.1:8080/#/login)。请只绑定本机回环地址。该构建通过同源路径 `/api/` 转发至正式接口，WebSocket 仍直连正式服务。体验消息对其他体验者可见。
-
-```sh
-docker build --target preview -t jianliao-web:preview .
-docker run --rm -p 127.0.0.1:8080:80 jianliao-web:preview
-```
-
-### 连接真实服务
-
-`npm run serve` 启动本地开发服务器，`npm run build` 生成连接真实服务的静态文件。两者使用 [客户端地址配置](src/api/runtimeEndpoint.js) 中的固定入口。使用自有服务时，请同时修改以下两个地址和 [网页连接策略](public/index.html)，然后重新构建。
-
-| 用途 | 默认地址 |
-| --- | --- |
-| HTTPS API | `https://api.jianliao.dev` |
-| WebSocket | `wss://wss.jianliao.dev/im` |
-
-真实服务需要独立的简聊账号、有效的 TLS 证书、允许网页来源的跨域配置和支持 WebSocket 升级的网关。GitHub Pages 的网页来源为 `https://jianliao-dev.github.io`。本仓库不包含服务端、管理后台或部署密钥。
-
-一键体验通过 `POST /login?demo=1`（序号为 1、2、3）提交设备信息。服务端将序号映射到受限账号并执行常规登录校验。自建服务需实现对应接口、限制共享账号权限，或移除体验入口。请勿在前端或公开仓库保存密码。
-
-[反馈问题](https://github.com/jianliao-dev/jianliao-web/issues) 时请勿附上密码、登录凭证或私人聊天记录。
-
-### 浏览器快捷登录
-
-登录页只显示服务端已启用的 Google、Apple、Microsoft 和 GitHub 入口。首次授权后，选择「创建新账号」按服务器规则注册，或选择「绑定已有账号」验证简聊账号和密码。下次使用同一身份将直接登录。服务器关闭注册时仅可绑定已有账号。共享演示账号无法绑定。Windows 内嵌窗口保留原有登录方式。
-
-平台回调地址为 `https://api.jianliao.dev/oauth/callback/{provider}`，其中 `provider` 取 `google`、`apple`、`microsoft` 或 `github`。应用密钥仅保存在服务端。自托管时需同步修改服务端回调地址、返回站点和客户端的地址校验。
-
-### 验证
-
-```sh
-npm test
-npm run test:message-sync
-npm run test:websocket-recovery
-npm run test:chat-switch
-npm run test:responsive-layout
-npm run build:pages
-npx playwright-core install chromium
-npm run audit:responsive-layout
-```
-
-浏览器测试会在本地临时端口启动静态站，检查登录表单、桌面主题、九种视口宽度和 API 请求目标。用 `AUDIT_URL` 指定已部署站点，设置 `REQUIRE_LIVE=1` 可要求配置接口可用。该测试不会提交登录凭证或发送消息。
+[本地运行](docs/development.md#本地运行)　·　[接入自有服务](docs/development.md#接入自有服务)　·　[运行测试](docs/development.md#验证)
 
 ## 社区与联系
 
